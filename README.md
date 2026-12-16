@@ -101,5 +101,3 @@ Uygulama [Render üzerinde](https://staj-kariyer-portal.onrender.com/) HTTPS ile
 1. Render, GitHub'daki `main` dalından web servisini ve PostgreSQL veritabanını yapılandırır. Django, veritabanına dahili bağlantı üzerinden erişir.
 2. Derleme sırasında `requirements-render.txt` içindeki paketler yüklenir ve statik dosyalar WhiteNoise için toplanır.
 3. Başlangıçta `render-start.sh` veritabanı geçişlerini uygular. Kullanıcı tablosu boşsa ilk yönetici hesabı oluşturulur. Gunicorn uygulamayı başlatır.
-
-**Demo sınırları.** Ücretsiz PostgreSQL veritabanının süresi oluşturulduktan 30 gün sonra dolar. Canlı demoda e-posta ile parola sıfırlama kapalıdır. Yüklenen CV dosyaları kalıcı olarak saklanmaz ve bu sürümde görüntülenemez.
