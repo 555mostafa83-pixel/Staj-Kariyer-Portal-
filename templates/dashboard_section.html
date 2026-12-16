@@ -286,8 +286,8 @@
                                         <div>{{ item.university }} - {{ item.department }}</div>
                                         <div>{% if LANGUAGE_CODE == 'tr' %}E-posta{% elif LANGUAGE_CODE == 'en' %}Email{% else %}البريد الإلكتروني{% endif %}: {{ item.user.email|default:"-" }}</div>
                                         <div>{% if LANGUAGE_CODE == 'tr' %}Telefon{% elif LANGUAGE_CODE == 'en' %}Phone{% else %}رقم الهاتف{% endif %}: {{ item.phone|default:"-" }}</div>
-                                        {% if item.cv %}
-                                            <a href="{{ item.cv.url }}" target="_blank" rel="noopener" class="cv-link-btn">
+                                        {% if item.resume %}
+                                            <a href="{% url 'view_cv' item.pk %}" target="_blank" rel="noopener" class="cv-link-btn">
                                                 {% if LANGUAGE_CODE == 'tr' %}CV Görüntüle{% elif LANGUAGE_CODE == 'en' %}View CV{% else %}عرض CV{% endif %}
                                             </a>
                                         {% else %}

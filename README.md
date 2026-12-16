@@ -32,7 +32,7 @@ Uygulama Türkçe, İngilizce ve Arapça dil seçeneklerini destekler.
 - Öğrenci kaydı, giriş ve çıkış
 - Staj ve iş ilanlarını listeleme ve filtreleme
 - İlanlara başvuru yapma
-- Öğrenci profili ve yerel sürümde özgeçmiş (CV) yükleme
+- Öğrenci profilinden CV yükleme ve güncelleme (PDF, DOC veya DOCX, en fazla 5 MB). CV dosyası PostgreSQL’de saklanır. Yalnızca öğrenci kendi dosyasına ve yöneticiler öğrenci dosyalarına erişebilir.
 - Başvuru durumlarını yönetme
 - Kullanıcı bildirimleri
 - Yerel sürümde doğrulama koduyla parola sıfırlama
@@ -44,7 +44,8 @@ Uygulama Türkçe, İngilizce ve Arapça dil seçeneklerini destekler.
 | Model | Açıklama |
 | --- | --- |
 | `User` | Django kullanıcı hesabı ve kimlik doğrulama bilgileri |
-| `StudentProfile` | Öğrencinin üniversite, bölüm, telefon ve CV bilgileri; kullanıcıyla bire bir ilişkilidir |
+| `StudentCV` | Öğrenci profiline bağlı tek bir CV dosyasının adı ve içeriği |
+| `StudentProfile` | Öğrencinin üniversite, bölüm, telefon bilgileri; kullanıcıyla bire bir ilişkilidir |
 | `Company` | Şirket adı, konumu, web sitesi ve açıklaması |
 | `JobPosting` | Şirketin yayımladığı staj/iş ilanı; şirketle bire çok ilişkisi vardır |
 | `Skill` | İlanlarda aranan beceriler; ilanlarla çoktan çoğa ilişkilidir |
@@ -56,6 +57,7 @@ Uygulama Türkçe, İngilizce ve Arapça dil seçeneklerini destekler.
 ```mermaid
 erDiagram
     USER ||--o| STUDENT_PROFILE : has
+    STUDENT_PROFILE ||--o| STUDENT_CV : owns
     USER ||--o{ APPLICATION : submits
     USER ||--o{ NOTIFICATION : receives
     COMPANY ||--o{ JOB_POSTING : publishes

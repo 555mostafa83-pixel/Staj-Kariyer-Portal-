@@ -37,8 +37,8 @@ class StudentProfile(models.Model):
     department = models.CharField(max_length=150, verbose_name="Bölüm")
     phone = models.CharField(max_length=20, blank=True, verbose_name="Telefon Numarası")
 
-    # الحقل المخصص لرفع السيرة الذاتية (CV)
-    cv = models.FileField(upload_to='cvs/', blank=True, null=True, verbose_name="Özgeçmiş (CV)")
+    # Keep the old storage key for recovery of uploads predating migration 0006.
+    cv = models.FileField(upload_to='cvs/', blank=True, null=True, editable=False, verbose_name="Özgeçmiş (CV)")
 
     def __str__(self):
         return f"{self.user.username} Profili"
@@ -70,6 +70,13 @@ class JobPosting(models.Model):
     class Meta:
         verbose_name = "İş ve Staj İlanı"
         verbose_name_plural = "İş ve Staj İlanları"
+
+
+# Özgeçmiş içeriği yalnızca dosya açıldığında okunur.
+class StudentCV(models.Model):
+    profile = models.OneToOneField(StudentProfile, on_delete=models.CASCADE, primary_key=True, related_name='resume')
+    filename = models.CharField(max_length=255)
+    content = models.BinaryField()
 
 
 # 5. Başvuru Modeli (1:N İlişkisi - Kural 1 & 2)

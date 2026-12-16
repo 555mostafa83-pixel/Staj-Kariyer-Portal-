@@ -1,4 +1,12 @@
+from io import BytesIO
+from pathlib import Path
+
 import secrets
+from django.http import FileResponse
+from django.views.decorators.cache import never_cache
+from django.views.decorators.http import require_safe
+from .cv import CONTENT_TYPES, read_cv
+from .models import StudentCV
 from django.conf import settings
 import json
 from datetime import timedelta
@@ -473,25 +481,53 @@ def skills_api(request, skill_id=None):
 
 
 # 7. صفحة لوحة التحكم (الملف الشخصي ورفع السيرة الذاتية CV)
+@never_cache
+@login_required(login_url='login')
+@require_safe
+def view_cv(request, profile_id):
+    documents = StudentCV.objects.all()
+    if not is_admin_user(request.user):
+        documents = documents.filter(profile__user=request.user)
+    document = get_object_or_404(documents, pk=profile_id)
+    suffix = Path(document.filename).suffix.lower()
+    response = FileResponse(
+        BytesIO(document.content),
+        as_attachment=suffix != '.pdf',
+        filename=document.filename,
+        content_type=CONTENT_TYPES.get(suffix, 'application/octet-stream'),
+    )
+    response['X-Content-Type-Options'] = 'nosniff'
+    return response
+
+
 @login_required(login_url='login')
 def profile_view(request):
     profile, created = StudentProfile.objects.get_or_create(user=request.user)
 
     if request.method == 'POST' and 'upload_cv' in request.POST:
         cv_file = request.FILES.get('cv')
-        if cv_file:
-            profile.cv = cv_file
-            profile.save()
-            messages.success(
+        content = read_cv(cv_file)
+        if content is None:
+            messages.error(request, _tr(
                 request,
-                _tr(
-                    request,
-                    "تم رفع السيرة الذاتية بنجاح!",
-                    "Özgeçmişiniz başarıyla yüklendi!",
-                    "Your CV has been uploaded successfully!",
-                ),
-            )
+                "اختر ملف PDF أو DOC أو DOCX صالحًا لا يتجاوز 5 ميغابايت.",
+                "En fazla 5 MB boyutunda geçerli bir PDF, DOC veya DOCX dosyası seçin.",
+                "Choose a valid PDF, DOC or DOCX file up to 5 MB.",
+            ))
             return redirect('profile')
+        StudentCV.objects.update_or_create(
+            profile=profile, defaults={'filename': cv_file.name, 'content': content},
+        )
+        messages.success(
+            request,
+            _tr(
+                request,
+                "تم رفع السيرة الذاتية بنجاح!",
+                "Özgeçmişiniz başarıyla yüklendi!",
+                "Your CV has been uploaded successfully!",
+            ),
+        )
+        return redirect('profile')
 
     applications = Application.objects.filter(student=request.user).order_by('-applied_at')
     job_postings = JobPosting.objects.filter(is_active=True).annotate(applicant_count=Count('applications')).order_by('-created_at')
@@ -502,6 +538,7 @@ def profile_view(request):
 
     context = {
         'profile': profile,
+        'has_cv': StudentCV.objects.filter(profile=profile).exists(),
         'applications': applications,
         'job_postings': job_postings,
         'total_applications': total_applications,
@@ -843,7 +880,7 @@ def dashboard_section(request, section):
 
     items = []
     if section == 'students':
-        qs = StudentProfile.objects.select_related('user').order_by('-id')
+        qs = StudentProfile.objects.select_related('user', 'resume').defer('resume__content').order_by('-id')
         if q:
             qs = qs.filter(Q(user__username__icontains=q) | Q(university__icontains=q) | Q(department__icontains=q))
         items = list(qs)

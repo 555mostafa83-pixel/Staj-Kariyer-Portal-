@@ -1,7 +1,5 @@
 from django.contrib import admin
 from django.urls import path, include
-from django.conf import settings
-from django.conf.urls.static import static
 from staj_app.views import (
     home,
     register_user,
@@ -12,6 +10,7 @@ from staj_app.views import (
     companies_api,
     skills_api,
     profile_view,
+    view_cv,
     notifications_list,
     forgot_password_view,
     verify_code_view,
@@ -43,11 +42,9 @@ urlpatterns = [
     path('api/skills/', skills_api, name='api_skills'),
     path('api/skills/<int:skill_id>/', skills_api, name='api_skill_detail'),
     path('profil/', profile_view, name='profile'),
+    path('profil/<int:profile_id>/cv/', view_cv, name='view_cv'),
     path('notifications/', notifications_list, name='notifications_list'),
     path('forgot-password/', forgot_password_view, name='forgot_password'),
     path('verify-code/', verify_code_view, name='verify_code'),
     path('reset-password/', reset_password_view, name='reset_password'),
 ]
-
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
