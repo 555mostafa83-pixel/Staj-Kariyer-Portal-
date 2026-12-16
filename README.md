@@ -1,8 +1,20 @@
 # Staj ve İş İlanları Portalı
 
+**[Canlı uygulamayı aç](https://staj-kariyer-portal.onrender.com/)** · [İlanları JSON olarak görüntüle](https://staj-kariyer-portal.onrender.com/api/jobs/) · [Kaynak kodu](https://github.com/555mostafa83-pixel/Staj-Kariyer-Portal-)
+
+## Canlı uygulamayı kullanma
+
+İlanları tarayıcınızdan kurulum yapmadan inceleyebilirsiniz. İlk açılışta ücretsiz sunucunun yanıt vermesi yaklaşık bir dakika sürebilir.
+
+1. Ana sayfada ilan başlığına veya çalışma türüne göre arama yapabilirsiniz.
+2. Başvurmak için **Kayıt Ol** üzerinden öğrenci hesabı oluşturup **Giriş Yap** seçeneğiyle oturum açabilirsiniz.
+3. Uygun ilanda **Başvur** seçeneğini kullanabilirsiniz. Başvuru durumunu profilinizde, sonucu bildirimlerinizde görebilirsiniz.
+
+Yönetici yetkisine sahip kullanıcılar [yönetim panelinden](https://staj-kariyer-portal.onrender.com/dashboard/) şirket ve ilan ekleyebilir, başvuruları kabul edebilir veya reddedebilir.
+
 ## Proje Hakkında
 
-Bu Django web uygulaması, öğrencilerin staj ve iş ilanlarını görüntüleyip başvuru yapmasını sağlar. Öğrenciler hesap oluşturabilir, profillerini güncelleyebilir ve özgeçmiş (CV) yükleyebilir. Yönetici panelinden şirketler, ilanlar, beceriler ve başvurular yönetilebilir. Başvuru durumları öğrencilere bildirim olarak gösterilir.
+Bu Django web uygulaması, öğrencilerin staj ve iş ilanlarını görüntüleyip başvuru yapmasını sağlar. Öğrenciler hesap oluşturabilir, profillerini güncelleyebilir ve başvurularını takip edebilir. Yönetici panelinden şirketler, ilanlar, beceriler ve başvurular yönetilebilir. Başvuru durumları öğrencilere bildirim olarak gösterilir.
 
 Uygulama Türkçe, İngilizce ve Arapça dil seçeneklerini destekler.
 
@@ -20,12 +32,12 @@ Uygulama Türkçe, İngilizce ve Arapça dil seçeneklerini destekler.
 - Öğrenci kaydı, giriş ve çıkış
 - Staj ve iş ilanlarını listeleme ve filtreleme
 - İlanlara başvuru yapma
-- Öğrenci profili ve CV yükleme
+- Öğrenci profili ve yerel sürümde özgeçmiş (CV) yükleme
 - Başvuru durumlarını yönetme
 - Kullanıcı bildirimleri
-- Parola sıfırlama akışı
+- Yerel sürümde doğrulama koduyla parola sıfırlama
 - Türkçe, İngilizce ve Arapça arayüz
-- İlanları JSON olarak sunan API
+- İlan, şirket ve beceri kayıtları için oluşturma, okuma, güncelleme ve silme (CRUD) işlemlerini destekleyen REST API
 
 ## Veritabanı Yapısı
 
@@ -60,14 +72,16 @@ Sorgu örneği: ilan listesinde `Count('applications')` ile başvuru sayısı he
 - Parolalar Django'nun `set_password()` yöntemiyle hash'lenerek saklanır.
 - Oturum yönetimi Django Sessions ve Authentication middleware ile yapılır.
 - CSRF middleware etkindir ve POST formlarında `{% csrf_token %}` koruma kodu bulunur.
-- Veritabanı işlemleri Django ORM üzerinden yapılır.
+- Şirket ve beceri kayıtları API üzerinden kaydedilmeden önce sunucuda `full_clean()` ile doğrulanır.
+- Django ORM, arama değerlerini sorguya parametre olarak geçirerek SQL enjeksiyonuna karşı koruma sağlar.
+- Django şablonları, metin alanlarındaki HTML karakterlerini varsayılan olarak kaçış dizilerine dönüştürerek XSS riskini azaltır.
 - Yönetici sayfaları yetkili kullanıcılarla sınırlandırılmıştır.
 - Gizli anahtar ve veritabanı parolası ortam değişkenleriyle ayarlanmalıdır; GitHub'a gerçek sırlar eklenmemelidir.
 - Parola sıfırlama kodu SMTP yapılandırılmadığında geliştirme ortamındaki terminale yazdırılır.
 
 > Üretim ortamında `DJANGO_DEBUG=False`, güçlü ve gizli bir `DJANGO_SECRET_KEY`, HTTPS ve uygun `ALLOWED_HOSTS` kullanılmalıdır.
 
-## API
+## REST API ve CRUD işlemleri
 
 | Yöntem | Uç nokta | Açıklama |
 | --- | --- | --- |
@@ -80,77 +94,12 @@ Sorgu örneği: ilan listesinde `Count('applications')` ile başvuru sayısı he
 
 Yazma işlemleri oturum açmış yönetici yetkisi gerektirir ve CSRF middleware korumasına tabidir. Adresler dil öneki olmadan çalışır; dil seçimi arayüzdeki menüden yapılır ve Django dil çerezinde saklanır. JSON isteklerinde `Content-Type: application/json` kullanılmalıdır.
 
-## Kurulum ve Çalıştırma
+## Render üzerinde yayınlama (Deployment)
 
-### Gereksinimler
+Uygulama [Render üzerinde](https://staj-kariyer-portal.onrender.com/) HTTPS ile yayımlanmıştır. Dağıtım süreci [render.yaml](https://github.com/555mostafa83-pixel/Staj-Kariyer-Portal-/blob/main/render.yaml) dosyasında tanımlanır.
 
-- Python 3.12 veya üzeri (Django 6.1.3 için)
-- PostgreSQL
-- Proje bağımlılıkları `requirements.txt` dosyasında listelenmiştir.
+1. Render, GitHub'daki `main` dalından web servisini ve PostgreSQL veritabanını yapılandırır. Django, veritabanına dahili bağlantı üzerinden erişir.
+2. Derleme sırasında `requirements-render.txt` içindeki paketler yüklenir ve statik dosyalar WhiteNoise için toplanır.
+3. Başlangıçta `render-start.sh` veritabanı geçişlerini uygular. Kullanıcı tablosu boşsa ilk yönetici hesabı oluşturulur. Gunicorn uygulamayı başlatır.
 
-### Windows PowerShell
-
-1. Proje klasörünü açın. Komutları, `manage.py` dosyasının bulunduğu proje kök klasöründe çalıştırın.
-
-2. Sanal ortam oluşturup etkinleştirin:
-
-   ```powershell
-   python -m venv venv
-   .\venv\Scripts\Activate.ps1
-   ```
-
-3. Gerekli paketleri yükleyin:
-
-   ```powershell
-   pip install -r requirements.txt
-   ```
-
-4. PostgreSQL'de `staj_db` adlı veritabanını oluşturun. Ardından aynı PowerShell oturumunda ayarları girin. `postgres-parolaniz` kısmını kendi PostgreSQL parolanızla değiştirin:
-
-   ```powershell
-   $env:DJANGO_SECRET_KEY = (python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())")
-   $env:DJANGO_DEBUG = "True"
-   $env:DJANGO_ALLOWED_HOSTS = "localhost,127.0.0.1"
-   $env:DB_NAME = "staj_db"
-   $env:DB_USER = "postgres"
-   $env:DB_PASSWORD = "postgres-parolaniz"
-   $env:DB_HOST = "localhost"
-   $env:DB_PORT = "5432"
-   ```
-
-5. Veritabanı tablolarını oluşturun:
-
-   ```powershell
-   python manage.py migrate
-   ```
-
-6. Yönetici hesabı oluşturun:
-
-   ```powershell
-   python manage.py createsuperuser
-   ```
-
-7. Geliştirme sunucusunu başlatın:
-
-   ```powershell
-   python manage.py runserver
-   ```
-
-8. Tarayıcıda `http://127.0.0.1:8000/` adresini açın. Yönetici hesabıyla giriş yaptıktan sonra demo için panelden şirket ve ilan ekleyebilirsiniz.
-
-## Render ile yayınlama
-
-1. Render panelinde **New → Blueprint** üzerinden bu deponun `main` dalını seçin.
-2. `render.yaml` dosyasındaki web servisi ve PostgreSQL için **Free** planlarını kontrol edin. `INITIAL_ADMIN_PASSWORD` için benzersiz, güçlü bir parola girin ve dağıtımı başlatın.
-3. Render, Django anahtarını üretir ve dahili PostgreSQL bağlantısını tanımlar. Derleme sırasında statik dosyalar toplanır. Başlangıçta veritabanı geçişleri uygulanır ve kullanıcı tablosu boşsa `admin` hesabı oluşturulur. Sonraki dağıtımlarda mevcut hesapların parolaları değişmez.
-4. Servis **Live** olduğunda HTTPS bağlantısını açın. `/admin/` üzerinden giriş yapın. İlk girişten sonra parolayı değiştirip Render ortamından `INITIAL_ADMIN_PASSWORD` değerini kaldırabilirsiniz. `/dashboard/` sayfasından örnek şirket ve ilan ekleyip `/api/jobs/` sonucunu kontrol edin.
-
-Yerel veriler otomatik aktarılmaz. Ücretsiz Render PostgreSQL veritabanı oluşturulduktan 30 gün sonra sona erer. Web servisi 15 dakika kullanılmazsa uykuya geçer. Yüklenen CV dosyaları kalıcı değildir ve bu yapılandırmada sunulmaz. Demo ortamında e-posta ile parola sıfırlama kapalıdır.
-
-## Depo
-
-GitHub deposu: https://github.com/555mostafa83-pixel/Staj-Kariyer-Portal-
-
-
-
-
+**Demo sınırları.** Ücretsiz PostgreSQL veritabanının süresi oluşturulduktan 30 gün sonra dolar. Canlı demoda e-posta ile parola sıfırlama kapalıdır. Yüklenen CV dosyaları kalıcı olarak saklanmaz ve bu sürümde görüntülenemez.
