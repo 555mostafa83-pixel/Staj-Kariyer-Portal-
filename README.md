@@ -138,9 +138,14 @@ Yazma işlemleri oturum açmış yönetici yetkisi gerektirir ve CSRF middleware
 
 8. Tarayıcıda `http://127.0.0.1:8000/` adresini açın. Yönetici hesabıyla giriş yaptıktan sonra demo için panelden şirket ve ilan ekleyebilirsiniz.
 
-## Deployment Sunumu
+## Render ile yayınlama
 
-Proje yerel geliştirme sunucusu ile çalıştırılabilir. Bu sunucu üretim ortamı için değildir. Ders sunumunda, istenen deployment koşulunu karşılamak için kullanılan barındırma ortamı veya deployment adımları canlı olarak gösterilmelidir.
+1. Render panelinde **New → Blueprint** üzerinden bu deponun `main` dalını seçin.
+2. `render.yaml` dosyasındaki web servisi ve PostgreSQL için **Free** planlarını kontrol edin. `INITIAL_ADMIN_PASSWORD` için benzersiz, güçlü bir parola girin ve dağıtımı başlatın.
+3. Render, Django anahtarını üretir ve dahili PostgreSQL bağlantısını tanımlar. Derleme sırasında statik dosyalar toplanır. Başlangıçta veritabanı geçişleri uygulanır ve kullanıcı tablosu boşsa `admin` hesabı oluşturulur. Sonraki dağıtımlarda mevcut hesapların parolaları değişmez.
+4. Servis **Live** olduğunda HTTPS bağlantısını açın. `/admin/` üzerinden giriş yapın. İlk girişten sonra parolayı değiştirip Render ortamından `INITIAL_ADMIN_PASSWORD` değerini kaldırabilirsiniz. `/dashboard/` sayfasından örnek şirket ve ilan ekleyip `/api/jobs/` sonucunu kontrol edin.
+
+Yerel veriler otomatik aktarılmaz. Ücretsiz Render PostgreSQL veritabanı oluşturulduktan 30 gün sonra sona erer. Web servisi 15 dakika kullanılmazsa uykuya geçer. Yüklenen CV dosyaları kalıcı değildir ve bu yapılandırmada sunulmaz. Demo ortamında e-posta ile parola sıfırlama kapalıdır.
 
 ## Depo
 

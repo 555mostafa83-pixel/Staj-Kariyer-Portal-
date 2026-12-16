@@ -1,4 +1,5 @@
 import secrets
+from django.conf import settings
 import json
 from datetime import timedelta
 from django.shortcuts import render, redirect, get_object_or_404
@@ -520,6 +521,14 @@ def notifications_list(request):
 
 # 9. نظام استعادة كلمة المرور (الخطوة 1: التحقق من البريد والهاتف وتوليد الرمز)
 def forgot_password_view(request):
+    if settings.EMAIL_BACKEND == 'django.core.mail.backends.dummy.EmailBackend':
+        messages.error(request, _tr(
+            request,
+            "استعادة كلمة المرور بالبريد غير متاحة في النسخة التجريبية.",
+            "Demo sürümünde e-posta ile parola sıfırlama kullanılamıyor.",
+            "Email password reset is unavailable in this demo.",
+        ))
+        return redirect('login')
     if request.method == 'POST':
         email = request.POST.get('email')
         phone = request.POST.get('phone')
