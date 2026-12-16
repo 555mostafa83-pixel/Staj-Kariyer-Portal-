@@ -144,7 +144,7 @@ Proje yerel geliştirme sunucusu ile çalıştırılabilir. Bu sunucu üretim or
 
 ## Depo
 
-GitHub deposu: **Teslimden önce herkese açık depo bağlantısını buraya ekleyin.**
+GitHub deposu: https://github.com/555mostafa83-pixel/Staj-Kariyer-Portal-
 
 
 

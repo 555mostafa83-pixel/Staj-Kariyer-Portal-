@@ -1,0 +1,238 @@
+#
+msgid ""
+msgstr ""
+"Language: en\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "بوابة التدريب والتوظيف: لوحة القيادة"
+msgstr "Internship & Career Portal: Dashboard"
+
+msgid "جامعة سيرت"
+msgstr "Siirt University"
+
+msgid "لوحة القيادة"
+msgstr "Dashboard"
+
+msgid "الطلاب"
+msgstr "Students"
+
+msgid "فرص التدريب والإعلانات"
+msgstr "Internships & Job Postings"
+
+msgid "الشركات"
+msgstr "Companies"
+
+msgid "الطلبات والترشيحات"
+msgstr "Applications"
+
+msgid "المهارات"
+msgstr "Skills"
+
+msgid "المستخدمون"
+msgstr "Users"
+
+msgid "الإشعارات"
+msgstr "Notifications"
+
+msgid "واجهة الموقع الرئيسية"
+msgstr "Main Website"
+
+msgid "خروج"
+msgstr "Logout"
+
+msgid "إضافة سريعة"
+msgstr "Quick Add"
+
+msgid "إعلان جديد"
+msgstr "New Posting"
+
+msgid "شركة جديدة"
+msgstr "New Company"
+
+msgid "ملف طالب"
+msgstr "Student Profile"
+
+msgid "مهارة جديدة"
+msgstr "New Skill"
+
+msgid "مستخدم جديد"
+msgstr "New User"
+
+msgid "الطلاب المسجلون"
+msgstr "Registered Students"
+
+msgid "فرص التدريب النشطة"
+msgstr "Active Internships"
+
+msgid "الشركات الشريكة"
+msgstr "Partner Companies"
+
+msgid "الطلبات المعلقة"
+msgstr "Pending Applications"
+
+msgid "أحدث طلبات التدريب والتوظيف"
+msgstr "Recent Internship & Job Applications"
+
+msgid "بحث باسم الطالب أو الإعلان أو الشركة..."
+msgstr "Search by student, posting, or company..."
+
+msgid "جميع الحالات"
+msgstr "All Statuses"
+
+msgid "قيد المراجعة"
+msgstr "Pending"
+
+msgid "مقبول"
+msgstr "Accepted"
+
+msgid "مرفوض"
+msgstr "Rejected"
+
+msgid "تصفية"
+msgstr "Filter"
+
+msgid "اسم الطالب"
+msgstr "Student Name"
+
+msgid "الشركة"
+msgstr "Company"
+
+msgid "الفرصة"
+msgstr "Opportunity"
+
+msgid "تاريخ التقديم"
+msgstr "Applied Date"
+
+msgid "الحالة"
+msgstr "Status"
+
+msgid "الإجراءات"
+msgstr "Actions"
+
+msgid "قبول"
+msgstr "Accept"
+
+msgid "رفض"
+msgstr "Reject"
+
+msgid "تحرير"
+msgstr "Edit"
+
+msgid "حذف"
+msgstr "Delete"
+
+msgid "لا توجد طلبات مطابقة حالياً."
+msgstr "No matching applications found."
+
+msgid "آخر الإجراءات"
+msgstr "Recent Actions"
+
+msgid "لا توجد إجراءات مسجلة حالياً."
+msgstr "No recorded actions yet."
+
+msgid "تم قبول الطلب بنجاح."
+msgstr "Application accepted successfully."
+
+msgid "تم تحديث حالة الطلب إلى مرفوض."
+msgstr "Application status updated to rejected."
+
+msgid "تم حذف الطلب."
+msgstr "Application deleted."
+
+msgid "تمت إضافة المهارة بنجاح."
+msgstr "Skill added successfully."
+
+msgid "تمت إضافة الشركة بنجاح."
+msgstr "Company added successfully."
+
+msgid "تمت إضافة الإعلان بنجاح."
+msgstr "Posting added successfully."
+
+msgid "تم حفظ ملف الطالب بنجاح."
+msgstr "Student profile saved successfully."
+
+msgid "تم حفظ المستخدم بنجاح."
+msgstr "User saved successfully."
+
+msgid "تم حذف العنصر بنجاح."
+msgstr "Item deleted successfully."
+
+msgid "بحث..."
+msgstr "Search..."
+
+msgid "بحث"
+msgstr "Search"
+
+msgid "اسم المهارة"
+msgstr "Skill Name"
+
+msgid "إضافة مهارة"
+msgstr "Add Skill"
+
+msgid "اسم الشركة"
+msgstr "Company Name"
+
+msgid "الموقع / المدينة"
+msgstr "Location / City"
+
+msgid "الموقع الإلكتروني (اختياري)"
+msgstr "Website (Optional)"
+
+msgid "وصف الشركة"
+msgstr "Company Description"
+
+msgid "إضافة شركة"
+msgstr "Add Company"
+
+msgid "عنوان الإعلان"
+msgstr "Posting Title"
+
+msgid "الوصف والشروط"
+msgstr "Description & Requirements"
+
+msgid "متاح للتقديم"
+msgstr "Open for Applications"
+
+msgid "إضافة إعلان"
+msgstr "Add Posting"
+
+msgid "اسم المستخدم"
+msgstr "Username"
+
+msgid "كلمة المرور"
+msgstr "Password"
+
+msgid "الجامعة"
+msgstr "University"
+
+msgid "القسم"
+msgstr "Department"
+
+msgid "رقم الهاتف"
+msgstr "Phone Number"
+
+msgid "حفظ ملف طالب"
+msgstr "Save Student Profile"
+
+msgid "البريد الإلكتروني"
+msgstr "Email"
+
+msgid "صلاحية إدارة (Staff)"
+msgstr "Staff Permission"
+
+msgid "حفظ مستخدم"
+msgstr "Save User"
+
+msgid "البيان"
+msgstr "Item"
+
+msgid "التفاصيل"
+msgstr "Details"
+
+msgid "الإجراء"
+msgstr "Action"
+
+msgid "لا توجد بيانات."
+msgstr "No data available."

@@ -1,0 +1,238 @@
+#
+msgid ""
+msgstr ""
+"Language: tr\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "بوابة التدريب والتوظيف: لوحة القيادة"
+msgstr "Staj ve Kariyer Portalı: Kontrol Paneli"
+
+msgid "جامعة سيرت"
+msgstr "Siirt Üniversitesi"
+
+msgid "لوحة القيادة"
+msgstr "Kontrol Paneli"
+
+msgid "الطلاب"
+msgstr "Öğrenciler"
+
+msgid "فرص التدريب والإعلانات"
+msgstr "Staj ve İş İlanları"
+
+msgid "الشركات"
+msgstr "Şirketler"
+
+msgid "الطلبات والترشيحات"
+msgstr "Başvurular"
+
+msgid "المهارات"
+msgstr "Yetenekler"
+
+msgid "المستخدمون"
+msgstr "Kullanıcılar"
+
+msgid "الإشعارات"
+msgstr "Bildirimler"
+
+msgid "واجهة الموقع الرئيسية"
+msgstr "Ana Sayfa"
+
+msgid "خروج"
+msgstr "Çıkış"
+
+msgid "إضافة سريعة"
+msgstr "Hızlı Ekle"
+
+msgid "إعلان جديد"
+msgstr "Yeni İlan"
+
+msgid "شركة جديدة"
+msgstr "Yeni Şirket"
+
+msgid "ملف طالب"
+msgstr "Öğrenci Profili"
+
+msgid "مهارة جديدة"
+msgstr "Yeni Yetenek"
+
+msgid "مستخدم جديد"
+msgstr "Yeni Kullanıcı"
+
+msgid "الطلاب المسجلون"
+msgstr "Kayıtlı Öğrenciler"
+
+msgid "فرص التدريب النشطة"
+msgstr "Aktif Staj İlanları"
+
+msgid "الشركات الشريكة"
+msgstr "Anlaşmalı Şirketler"
+
+msgid "الطلبات المعلقة"
+msgstr "Bekleyen Başvurular"
+
+msgid "أحدث طلبات التدريب والتوظيف"
+msgstr "Son Staj ve İş Başvuruları"
+
+msgid "بحث باسم الطالب أو الإعلان أو الشركة..."
+msgstr "Öğrenci, ilan veya şirket adına göre ara..."
+
+msgid "جميع الحالات"
+msgstr "Tüm Durumlar"
+
+msgid "قيد المراجعة"
+msgstr "İnceleniyor"
+
+msgid "مقبول"
+msgstr "Kabul Edildi"
+
+msgid "مرفوض"
+msgstr "Reddedildi"
+
+msgid "تصفية"
+msgstr "Filtrele"
+
+msgid "اسم الطالب"
+msgstr "Öğrenci Adı"
+
+msgid "الشركة"
+msgstr "Şirket"
+
+msgid "الفرصة"
+msgstr "Fırsat"
+
+msgid "تاريخ التقديم"
+msgstr "Başvuru Tarihi"
+
+msgid "الحالة"
+msgstr "Durum"
+
+msgid "الإجراءات"
+msgstr "İşlemler"
+
+msgid "قبول"
+msgstr "Kabul Et"
+
+msgid "رفض"
+msgstr "Reddet"
+
+msgid "تحرير"
+msgstr "Düzenle"
+
+msgid "حذف"
+msgstr "Sil"
+
+msgid "لا توجد طلبات مطابقة حالياً."
+msgstr "Şu anda eşleşen başvuru bulunmamaktadır."
+
+msgid "آخر الإجراءات"
+msgstr "Son İşlemler"
+
+msgid "لا توجد إجراءات مسجلة حالياً."
+msgstr "Henüz kayıtlı işlem bulunmamaktadır."
+
+msgid "تم قبول الطلب بنجاح."
+msgstr "Başvuru başarıyla kabul edildi."
+
+msgid "تم تحديث حالة الطلب إلى مرفوض."
+msgstr "Başvuru durumu reddedildi olarak güncellendi."
+
+msgid "تم حذف الطلب."
+msgstr "Başvuru silindi."
+
+msgid "تمت إضافة المهارة بنجاح."
+msgstr "Yetenek başarıyla eklendi."
+
+msgid "تمت إضافة الشركة بنجاح."
+msgstr "Şirket başarıyla eklendi."
+
+msgid "تمت إضافة الإعلان بنجاح."
+msgstr "İlan başarıyla eklendi."
+
+msgid "تم حفظ ملف الطالب بنجاح."
+msgstr "Öğrenci profili başarıyla kaydedildi."
+
+msgid "تم حفظ المستخدم بنجاح."
+msgstr "Kullanıcı başarıyla kaydedildi."
+
+msgid "تم حذف العنصر بنجاح."
+msgstr "Öğe başarıyla silindi."
+
+msgid "بحث..."
+msgstr "Ara..."
+
+msgid "بحث"
+msgstr "Ara"
+
+msgid "اسم المهارة"
+msgstr "Yetenek Adı"
+
+msgid "إضافة مهارة"
+msgstr "Yetenek Ekle"
+
+msgid "اسم الشركة"
+msgstr "Şirket Adı"
+
+msgid "الموقع / المدينة"
+msgstr "Konum / Şehir"
+
+msgid "الموقع الإلكتروني (اختياري)"
+msgstr "Web Sitesi (İsteğe Bağlı)"
+
+msgid "وصف الشركة"
+msgstr "Şirket Açıklaması"
+
+msgid "إضافة شركة"
+msgstr "Şirket Ekle"
+
+msgid "عنوان الإعلان"
+msgstr "İlan Başlığı"
+
+msgid "الوصف والشروط"
+msgstr "Açıklama ve Şartlar"
+
+msgid "متاح للتقديم"
+msgstr "Başvuruya Açık"
+
+msgid "إضافة إعلان"
+msgstr "İlan Ekle"
+
+msgid "اسم المستخدم"
+msgstr "Kullanıcı Adı"
+
+msgid "كلمة المرور"
+msgstr "Şifre"
+
+msgid "الجامعة"
+msgstr "Üniversite"
+
+msgid "القسم"
+msgstr "Bölüm"
+
+msgid "رقم الهاتف"
+msgstr "Telefon Numarası"
+
+msgid "حفظ ملف طالب"
+msgstr "Öğrenci Profilini Kaydet"
+
+msgid "البريد الإلكتروني"
+msgstr "E-posta"
+
+msgid "صلاحية إدارة (Staff)"
+msgstr "Yönetici Yetkisi (Staff)"
+
+msgid "حفظ مستخدم"
+msgstr "Kullanıcıyı Kaydet"
+
+msgid "البيان"
+msgstr "Kayıt"
+
+msgid "التفاصيل"
+msgstr "Detaylar"
+
+msgid "الإجراء"
+msgstr "İşlem"
+
+msgid "لا توجد بيانات."
+msgstr "Veri bulunmamaktadır."

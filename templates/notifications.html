@@ -1,0 +1,34 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0"><i class="fas fa-bell me-2"></i> Bildirimlerim (الإشعارات)</h5>
+                    <span class="badge bg-primary">Sistem</span>
+                </div>
+                <div class="card-body p-0">
+                    <div class="list-group list-group-flush">
+                        {% for notif in notifications %}
+                            <div class="list-group-item list-group-item-action p-3 {% if not notif.is_read %}bg-light fw-bold{% endif %}">
+                                <div class="d-flex w-100 justify-content-between">
+                                    <h6 class="mb-1 text-primary">Sistem Bildirimi / إشعار النظام</h6>
+                                    <small class="text-muted">{{ notif.created_at|date:"d M Y, H:i" }}</small>
+                                </div>
+                                <p class="mb-1 text-secondary">{{ notif.message }}</p>
+                            </div>
+                        {% empty %}
+                            <div class="text-center p-4 text-muted">
+                                <i class="fas fa-bell-slash fa-2x mb-2"></i>
+                                <p class="mb-0">Henüz bildiriminiz bulunmuyor. / لا توجد إشعارات حالياً.</p>
+                            </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

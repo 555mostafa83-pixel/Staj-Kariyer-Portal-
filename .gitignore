@@ -1,0 +1,22 @@
+# Python / Django
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# User uploads and database backups
+media/
+*.backup
+*.dump
+*.sql
+
+# Editor / OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,626 @@
+{% load i18n static %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if LANGUAGE_CODE == 'tr' %}
+            Staj ve Kariyer Portalı: Kontrol Paneli - Siirt Üniversitesi
+        {% elif LANGUAGE_CODE == 'en' %}
+            Internship & Career Portal: Dashboard - Siirt University
+        {% else %}
+            بوابة التدريب والتوظيف: لوحة القيادة - جامعة سيرت
+        {% endif %}
+    </title>
+    <style>
+        :root {
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: #1e293b;
+            --sidebar-active: #1d4ed8;
+            --page-bg: #f1f5f9;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --accent-blue: #1d4ed8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--page-bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* الشريط الجانبي الكحلي الداكن */
+        .sidebar {
+            width: 260px;
+            background-color: var(--sidebar-bg);
+            color: #f8fafc;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+            padding: 20px 14px;
+        }
+
+        .brand-box {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 8px 22px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            margin-bottom: 18px;
+        }
+        .brand-badge {
+            width: 100%;
+            height: 58px;
+            border-radius: 8px;
+            background: #ffffff;
+            padding: 5px 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .brand-logo {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        .brand-title {
+            font-size: 1rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .brand-subtitle {
+            font-size: 0.78rem;
+            color: #94a3b8;
+        }
+
+        .nav-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 11px 14px;
+            border-radius: 9px;
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 0.94rem;
+            font-weight: 500;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .nav-link:hover {
+            background-color: var(--sidebar-hover);
+            color: #ffffff;
+        }
+
+        .nav-link.active {
+            background-color: var(--sidebar-active);
+            color: #ffffff;
+            font-weight: 600;
+        }
+
+        /* المساحة الرئيسية */
+        .main-wrapper {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .topbar {
+            background-color: var(--card-bg);
+            border-bottom: 1px solid var(--border-color);
+            padding: 14px 28px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .user-meta {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.92rem;
+            color: var(--text-main);
+            font-weight: 600;
+        }
+
+        .topbar-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn-top {
+            padding: 7px 13px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            background-color: #f8fafc;
+            color: var(--text-main);
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-top:hover {
+            background-color: #e2e8f0;
+        }
+
+        .content-area {
+            padding: 26px 28px;
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+        }
+
+        .page-heading {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        /* شريط الإضافة السريعة */
+        .quick-actions-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .quick-actions-label {
+            font-size: 0.95rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .quick-actions-list {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn-quick {
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: 1px solid #cbd5e1;
+            background-color: #f8fafc;
+            color: #0f172a;
+            text-decoration: none;
+            font-size: 0.83rem;
+            font-weight: 600;
+        }
+
+        .btn-quick:hover {
+            background-color: #e2e8f0;
+        }
+
+        /* بطاقات الإحصائيات العلوية */
+        .kpi-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 16px;
+        }
+
+        .kpi-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .kpi-label {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .kpi-value {
+            font-size: 1.75rem;
+            font-weight: 800;
+            color: var(--text-main);
+        }
+
+        /* قسم جدول الطلبات */
+        .table-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .table-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+
+        .table-title {
+            font-size: 1.12rem;
+            font-weight: 700;
+        }
+
+        .filter-form {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .filter-input,
+        .filter-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.88rem;
+            background-color: #ffffff;
+            color: var(--text-main);
+        }
+
+        .btn-filter {
+            padding: 8px 14px;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--accent-blue);
+            color: #ffffff;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .table-responsive {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: start;
+        }
+
+        th, td {
+            padding: 13px 14px;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.9rem;
+            vertical-align: middle;
+        }
+
+        th {
+            background-color: #f8fafc;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.84rem;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 700;
+        }
+
+        .badge-pending {
+            background-color: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-accepted {
+            background-color: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-rejected {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+
+        .actions-cell {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-wrap: wrap;
+        }
+
+        .btn-action {
+            padding: 6px 10px;
+            border-radius: 7px;
+            border: 1px solid transparent;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-accept {
+            background-color: #1d4ed8;
+            color: #ffffff;
+        }
+
+        .btn-reject {
+            background-color: #e2e8f0;
+            color: #1e293b;
+        }
+
+        .btn-delete {
+            background-color: #fff1f2;
+            color: #be123c;
+            border-color: #fecdd3;
+        }
+
+        .btn-edit {
+            background-color: #f1f5f9;
+            color: #0f172a;
+            border-color: #cbd5e1;
+        }
+
+        .alert-msg {
+            padding: 12px 16px;
+            border-radius: 10px;
+            background-color: #eff6ff;
+            border: 1px solid #bfdbfe;
+            color: #1e40af;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        /* سجل آخر الإجراءات */
+        .activity-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .activity-item {
+            padding: 12px 14px;
+            border: 1px solid var(--border-color);
+            border-radius: 9px;
+            background-color: #f8fafc;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .activity-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .activity-meta {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 900px) {
+            body {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <aside class="sidebar">
+        <div class="brand-box">
+            <div class="brand-badge"><img class="brand-logo" src="https://www.elkimak.com.tr/resimler/resimler/resim_md_16691251431955190468.png" alt="Siirt Üniversitesi logosu"></div>
+            <div class="brand-subtitle">Staj &amp; Kariyer Portalı</div>
+        </div>
+
+        <ul class="nav-list">
+            <li><a href="{% url 'admin_dashboard' %}" class="nav-link active">{% if LANGUAGE_CODE == 'tr' %}Kontrol Paneli{% elif LANGUAGE_CODE == 'en' %}Dashboard{% else %}لوحة القيادة{% endif %}</a></li>
+            <li><a href="{% url 'dashboard_section' 'students' %}" class="nav-link">{% if LANGUAGE_CODE == 'tr' %}Öğrenciler{% elif LANGUAGE_CODE == 'en' %}Students{% else %}الطلاب{% endif %}</a></li>
+            <li><a href="{% url 'dashboard_section' 'jobs' %}" class="nav-link">{% if LANGUAGE_CODE == 'tr' %}Staj ve İş İlanları{% elif LANGUAGE_CODE == 'en' %}Internships & Job Postings{% else %}فرص التدريب والإعلانات{% endif %}</a></li>
+            <li><a href="{% url 'dashboard_section' 'companies' %}" class="nav-link">{% if LANGUAGE_CODE == 'tr' %}Şirketler{% elif LANGUAGE_CODE == 'en' %}Companies{% else %}الشركات{% endif %}</a></li>
+            <li><a href="{% url 'dashboard_section' 'applications' %}" class="nav-link">{% if LANGUAGE_CODE == 'tr' %}Başvurular{% elif LANGUAGE_CODE == 'en' %}Applications{% else %}الطلبات والترشيحات{% endif %}</a></li>
+            <li><a href="{% url 'dashboard_section' 'skills' %}" class="nav-link">{% if LANGUAGE_CODE == 'tr' %}Yetenekler{% elif LANGUAGE_CODE == 'en' %}Skills{% else %}المهارات{% endif %}</a></li>
+            <li><a href="{% url 'dashboard_section' 'users' %}" class="nav-link">{% if LANGUAGE_CODE == 'tr' %}Kullanıcılar{% elif LANGUAGE_CODE == 'en' %}Users{% else %}المستخدمون{% endif %}</a></li>
+            <li><a href="{% url 'notifications_list' %}" class="nav-link">{% if LANGUAGE_CODE == 'tr' %}Bildirimler{% elif LANGUAGE_CODE == 'en' %}Notifications{% else %}الإشعارات{% endif %}</a></li>
+            <li><a href="{% url 'home' %}" class="nav-link">{% if LANGUAGE_CODE == 'tr' %}Ana Sayfa{% elif LANGUAGE_CODE == 'en' %}Main Website{% else %}واجهة الموقع الرئيسية{% endif %}</a></li>
+        </ul>
+    </aside>
+
+    <div class="main-wrapper">
+        <header class="topbar">
+            <div class="user-meta">
+                <span>{{ request.user.get_full_name|default:request.user.username }}</span>
+            </div>
+
+            <div class="topbar-actions">
+                <a href="{% url 'admin:index' %}" class="btn-top">Django Admin</a>
+                <a href="{% url 'logout' %}" class="btn-top">{% if LANGUAGE_CODE == 'tr' %}Çıkış{% elif LANGUAGE_CODE == 'en' %}Logout{% else %}خروج{% endif %}</a>
+            </div>
+        </header>
+
+        <main class="content-area">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert-msg">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+
+            <h1 class="page-heading">
+                {% if LANGUAGE_CODE == 'tr' %}
+                    Staj ve Kariyer Portalı: Kontrol Paneli
+                {% elif LANGUAGE_CODE == 'en' %}
+                    Internship & Career Portal: Dashboard
+                {% else %}
+                    بوابة التدريب والتوظيف: لوحة القيادة
+                {% endif %}
+            </h1>
+
+            <section class="quick-actions-card">
+                <span class="quick-actions-label">{% if LANGUAGE_CODE == 'tr' %}Hızlı Ekle{% elif LANGUAGE_CODE == 'en' %}Quick Add{% else %}إضافة سريعة{% endif %}</span>
+                <div class="quick-actions-list">
+                    <a href="{% url 'dashboard_section' 'jobs' %}" class="btn-quick">+ {% if LANGUAGE_CODE == 'tr' %}Yeni İlan{% elif LANGUAGE_CODE == 'en' %}New Posting{% else %}إعلان جديد{% endif %}</a>
+                    <a href="{% url 'dashboard_section' 'companies' %}" class="btn-quick">+ {% if LANGUAGE_CODE == 'tr' %}Yeni Şirket{% elif LANGUAGE_CODE == 'en' %}New Company{% else %}شركة جديدة{% endif %}</a>
+                    <a href="{% url 'dashboard_section' 'students' %}" class="btn-quick">+ {% if LANGUAGE_CODE == 'tr' %}Öğrenci Profili{% elif LANGUAGE_CODE == 'en' %}Student Profile{% else %}ملف طالب{% endif %}</a>
+                    <a href="{% url 'dashboard_section' 'skills' %}" class="btn-quick">+ {% if LANGUAGE_CODE == 'tr' %}Yeni Yetenek{% elif LANGUAGE_CODE == 'en' %}New Skill{% else %}مهارة جديدة{% endif %}</a>
+                    <a href="{% url 'dashboard_section' 'users' %}" class="btn-quick">+ {% if LANGUAGE_CODE == 'tr' %}Yeni Kullanıcı{% elif LANGUAGE_CODE == 'en' %}New User{% else %}مستخدم جديد{% endif %}</a>
+                </div>
+            </section>
+
+            <section class="kpi-grid">
+                <div class="kpi-card">
+                    <span class="kpi-label">{% if LANGUAGE_CODE == 'tr' %}Kayıtlı Öğrenciler{% elif LANGUAGE_CODE == 'en' %}Registered Students{% else %}الطلاب المسجلون{% endif %}</span>
+                    <span class="kpi-value">{{ registered_students_count }}</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">{% if LANGUAGE_CODE == 'tr' %}Aktif Staj İlanları{% elif LANGUAGE_CODE == 'en' %}Active Internships{% else %}فرص التدريب النشطة{% endif %}</span>
+                    <span class="kpi-value">{{ active_internships_count }}</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">{% if LANGUAGE_CODE == 'tr' %}Anlaşmalı Şirketler{% elif LANGUAGE_CODE == 'en' %}Partner Companies{% else %}الشركات الشريكة{% endif %}</span>
+                    <span class="kpi-value">{{ partner_companies_count }}</span>
+                </div>
+                <div class="kpi-card">
+                    <span class="kpi-label">{% if LANGUAGE_CODE == 'tr' %}Bekleyen Başvurular{% elif LANGUAGE_CODE == 'en' %}Pending Applications{% else %}الطلبات المعلقة{% endif %}</span>
+                    <span class="kpi-value">{{ pending_applications_count }}</span>
+                </div>
+            </section>
+
+            <section class="table-card">
+                <div class="table-header">
+                    <h2 class="table-title">
+                        {% if LANGUAGE_CODE == 'tr' %}Son Staj ve İş Başvuruları{% elif LANGUAGE_CODE == 'en' %}Recent Internship & Job Applications{% else %}أحدث طلبات التدريب والتوظيف{% endif %}
+                    </h2>
+
+                    <form method="get" class="filter-form">
+                        <input type="text" name="q" value="{{ search_query }}" placeholder="{% if LANGUAGE_CODE == 'tr' %}Öğrenci, ilan veya şirket adına göre ara...{% elif LANGUAGE_CODE == 'en' %}Search by student, posting, or company...{% else %}بحث باسم الطالب أو الإعلان أو الشركة...{% endif %}" class="filter-input">
+                        <select name="status" class="filter-select">
+                            <option value="all" {% if status_filter == 'all' %}selected{% endif %}>{% if LANGUAGE_CODE == 'tr' %}Tüm Durumlar{% elif LANGUAGE_CODE == 'en' %}All Statuses{% else %}جميع الحالات{% endif %}</option>
+                            <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>{% if LANGUAGE_CODE == 'tr' %}İnceleniyor{% elif LANGUAGE_CODE == 'en' %}Pending{% else %}قيد المراجعة{% endif %}</option>
+                            <option value="accepted" {% if status_filter == 'accepted' %}selected{% endif %}>{% if LANGUAGE_CODE == 'tr' %}Kabul Edildi{% elif LANGUAGE_CODE == 'en' %}Accepted{% else %}مقبول{% endif %}</option>
+                            <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>{% if LANGUAGE_CODE == 'tr' %}Reddedildi{% elif LANGUAGE_CODE == 'en' %}Rejected{% else %}مرفوض{% endif %}</option>
+                        </select>
+                        <button type="submit" class="btn-filter">{% if LANGUAGE_CODE == 'tr' %}Filtrele{% elif LANGUAGE_CODE == 'en' %}Filter{% else %}تصفية{% endif %}</button>
+                    </form>
+                </div>
+
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>{% if LANGUAGE_CODE == 'tr' %}Öğrenci Adı{% elif LANGUAGE_CODE == 'en' %}Student Name{% else %}اسم الطالب{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'tr' %}Şirket{% elif LANGUAGE_CODE == 'en' %}Company{% else %}الشركة{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'tr' %}Fırsat{% elif LANGUAGE_CODE == 'en' %}Opportunity{% else %}الفرصة{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'tr' %}Başvuru Tarihi{% elif LANGUAGE_CODE == 'en' %}Applied Date{% else %}تاريخ التقديم{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'tr' %}Durum{% elif LANGUAGE_CODE == 'en' %}Status{% else %}الحالة{% endif %}</th>
+                                <th>{% if LANGUAGE_CODE == 'tr' %}İşlemler{% elif LANGUAGE_CODE == 'en' %}Actions{% else %}الإجراءات{% endif %}</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in recent_applications %}
+                            <tr>
+                                <td>{{ app.student.get_full_name|default:app.student.username }}</td>
+                                <td>{{ app.job_posting.company.name }}</td>
+                                <td>{{ app.job_posting.title }}</td>
+                                <td>{{ app.applied_at|date:"Y-m-d" }}</td>
+                                <td>
+                                    {% if app.status == 'accepted' %}
+                                        <span class="badge badge-accepted">{% if LANGUAGE_CODE == 'tr' %}Kabul Edildi{% elif LANGUAGE_CODE == 'en' %}Accepted{% else %}مقبول{% endif %}</span>
+                                    {% elif app.status == 'rejected' %}
+                                        <span class="badge badge-rejected">{% if LANGUAGE_CODE == 'tr' %}Reddedildi{% elif LANGUAGE_CODE == 'en' %}Rejected{% else %}مرفوض{% endif %}</span>
+                                    {% else %}
+                                        <span class="badge badge-pending">{% if LANGUAGE_CODE == 'tr' %}İnceleniyor{% elif LANGUAGE_CODE == 'en' %}Pending{% else %}قيد المراجعة{% endif %}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="actions-cell">
+                                        <form method="post" action="{% url 'update_application_status' app.id 'accept' %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-action btn-accept">{% if LANGUAGE_CODE == 'tr' %}Kabul Et{% elif LANGUAGE_CODE == 'en' %}Accept{% else %}قبول{% endif %}</button>
+                                        </form>
+                                        <form method="post" action="{% url 'update_application_status' app.id 'reject' %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-action btn-reject">{% if LANGUAGE_CODE == 'tr' %}Reddet{% elif LANGUAGE_CODE == 'en' %}Reject{% else %}رفض{% endif %}</button>
+                                        </form>
+                                        <a href="{% url 'dashboard_section' 'applications' %}" class="btn-action btn-edit">{% if LANGUAGE_CODE == 'tr' %}Düzenle{% elif LANGUAGE_CODE == 'en' %}Edit{% else %}تحرير{% endif %}</a>
+                                        <form method="post" action="{% url 'update_application_status' app.id 'delete' %}" style="display:inline;">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-action btn-delete">{% if LANGUAGE_CODE == 'tr' %}Sil{% elif LANGUAGE_CODE == 'en' %}Delete{% else %}حذف{% endif %}</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="6" style="text-align:center; padding:24px; color:#64748b;">
+                                    {% if LANGUAGE_CODE == 'tr' %}Şu anda eşleşen başvuru bulunmamaktadır.{% elif LANGUAGE_CODE == 'en' %}No matching applications found.{% else %}لا توجد طلبات مطابقة حالياً.{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="table-card">
+                <div class="table-header">
+                    <h2 class="table-title">{% if LANGUAGE_CODE == 'tr' %}Son İşlemler{% elif LANGUAGE_CODE == 'en' %}Recent Actions{% else %}آخر الإجراءات{% endif %}</h2>
+                </div>
+                <ul class="activity-list">
+                    {% for entry in recent_actions %}
+                    <li class="activity-item">
+                        <div>
+                            <div class="activity-title">{{ entry.object_repr }}</div>
+                            <div class="activity-meta">
+                                {{ entry.content_type.name|default:"" }} — {{ entry.user.username }}
+                            </div>
+                        </div>
+                        <div class="activity-meta">{{ entry.action_time|date:"Y-m-d H:i" }}</div>
+                    </li>
+                    {% empty %}
+                    <li class="activity-item">
+                        <span class="activity-meta">{% if LANGUAGE_CODE == 'tr' %}Henüz kayıtlı işlem bulunmamaktadır.{% elif LANGUAGE_CODE == 'en' %}No recorded actions yet.{% else %}لا توجد إجراءات مسجلة حالياً.{% endif %}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </section>
+        </main>
+    </div>
+</body>
+</html>

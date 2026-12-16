@@ -1,0 +1,398 @@
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE }}" {% if LANGUAGE_CODE == 'ar' %}dir="rtl"{% endif %}>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>
+        {% if LANGUAGE_CODE == 'ar' %}بوابة التدريب والتوظيف
+        {% elif LANGUAGE_CODE == 'en' %}Internship & Career Portal
+        {% else %}Staj & Kariyer Portalı{% endif %}
+    </title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Google Fonts (Inter) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        /* Navbar المؤسسي الداكن */
+        .navbar-enterprise {
+            background-color: #0f172a !important;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: #ffffff !important;
+        }
+        /* تثبيت أزرار الدخول والخروج ومنع تغير لونها عند التمرير بالماوس */
+        .navbar-enterprise .btn-outline-danger,
+        .navbar-enterprise .btn-outline-danger:hover,
+        .navbar-enterprise .btn-outline-danger:focus,
+        .navbar-enterprise .btn-outline-danger:active {
+            background-color: transparent !important;
+            color: #dc3545 !important;
+            border-color: #dc3545 !important;
+            box-shadow: none !important;
+        }
+        .navbar-enterprise .btn-outline-light,
+        .navbar-enterprise .btn-outline-light:hover,
+        .navbar-enterprise .btn-outline-light:focus,
+        .navbar-enterprise .btn-outline-light:active {
+            background-color: transparent !important;
+            color: #f8f9fa !important;
+            border-color: #f8f9fa !important;
+            box-shadow: none !important;
+        }
+        .navbar-enterprise .btn-outline-warning,
+        .navbar-enterprise .btn-outline-warning:hover,
+        .navbar-enterprise .btn-outline-warning:focus,
+        .navbar-enterprise .btn-outline-warning:active {
+            background-color: transparent !important;
+            color: #ffc107 !important;
+            border-color: #ffc107 !important;
+            box-shadow: none !important;
+        }
+        /* البطاقات الاحترافية ذات الظل الناعم */
+        .card {
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .card:hover {
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .btn-primary {
+            background-color: #2563eb;
+            border-color: #2563eb;
+            font-weight: 500;
+            border-radius: 6px;
+        }
+        .btn-primary:hover {
+            background-color: #1d4ed8;
+            border-color: #1d4ed8;
+        }
+    </style>
+</head>
+<body class="bg-light d-flex flex-column min-vh-100">
+
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-enterprise py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/">
+                💼 {% if LANGUAGE_CODE == 'ar' %}بوابة التدريب والتوظيف
+                {% elif LANGUAGE_CODE == 'en' %}Internship & Career Portal
+                {% else %}Staj & Kariyer Portalı{% endif %}
+            </a>
+            
+            <div class="d-flex align-items-center gap-2 flex-wrap">
+                <!-- زر تغيير اللغة -->
+                <form action="{% url 'set_language' %}" method="post" class="d-inline m-0">
+                    {% csrf_token %}
+                    <input name="next" type="hidden" value="{{ request.get_full_path }}">
+                    <select name="language" onChange="this.form.submit()" class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3">
+                        <option value="tr" {% if LANGUAGE_CODE == 'tr' %}selected{% endif %}>Türkçe</option>
+                        <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
+                        <option value="ar" {% if LANGUAGE_CODE == 'ar' %}selected{% endif %}>العربية</option>
+                    </select>
+                </form>
+
+                {% if user.is_authenticated %}
+                    <!-- أيقونة الإشعارات -->
+                    <a href="{% url 'notifications_list' %}" class="btn btn-dark btn-sm rounded-circle border-secondary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;" title="İşlemler / الإشعارات">
+                        <i class="fas fa-bell"></i>
+                    </a>
+
+                    <!-- زر لوحة التحكم -->
+                    <a href="{% url 'profile' %}" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-semibold">
+                        <i class="bi bi-person-gear me-1"></i> 
+                        {% if LANGUAGE_CODE == 'ar' %}لوحة التحكم{% elif LANGUAGE_CODE == 'en' %}Profile{% else %}Profil{% endif %}
+                    </a>
+
+                    <!-- اسم المستخدم -->
+                    <span class="text-light small px-2 d-none d-md-inline">
+                        <i class="fas fa-user-circle text-info me-1"></i> <strong>{{ user.first_name|default:user.username }}</strong>
+                    </span>
+
+                    {% if user.is_staff %}
+                        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-warning btn-sm rounded-pill px-3">
+                            {% if LANGUAGE_CODE == 'ar' %}الإدارة{% elif LANGUAGE_CODE == 'en' %}Admin{% else %}Yönetim{% endif %}
+                        </a>
+                    {% endif %}
+
+                    <!-- زر تسجيل الخروج -->
+                    <form action="/cikis/" method="post" class="d-inline m-0">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3 fw-semibold">
+                            {% if LANGUAGE_CODE == 'ar' %}خروج{% elif LANGUAGE_CODE == 'en' %}Logout{% else %}Çıkış{% endif %}
+                        </button>
+                    </form>
+                {% else %}
+                    <a href="/giris/" class="btn btn-outline-light btn-sm rounded-pill px-3">
+                        {% if LANGUAGE_CODE == 'ar' %}تسجيل الدخول{% elif LANGUAGE_CODE == 'en' %}Login{% else %}Giriş Yap{% endif %}
+                    </a>
+                    <a href="/kayit/" class="btn btn-primary btn-sm rounded-pill px-3">
+                        {% if LANGUAGE_CODE == 'ar' %}إنشاء حساب{% elif LANGUAGE_CODE == 'en' %}Register{% else %}Kayıt Ol{% endif %}
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section مع البحث والفلترة بتصميم تدرج لوني فخم -->
+    <div class="text-white text-center py-5 mb-4 shadow-sm" style="background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);">
+        <div class="container py-3">
+            {% if LANGUAGE_CODE == 'ar' %}
+                <h1 class="fw-bold display-5 mb-3">الخطوة الأولى نحو مستقبل مهني مشرق</h1>
+                <p class="text-white-50 lead mb-4">أحدث فرص التدريب والعمل للطلاب في مكان واحد</p>
+            {% elif LANGUAGE_CODE == 'en' %}
+                <h1 class="fw-bold display-5 mb-3">First Step to Your Future Career</h1>
+                <p class="text-white-50 lead mb-4">Latest internship and job opportunities for students in one place</p>
+            {% else %}
+                <h1 class="fw-bold display-5 mb-3">Geleceğin Kariyerine İlk Adım</h1>
+                <p class="text-white-50 lead mb-4">Öğrenciler için en güncel staj ve iş fırsatları tek bir yerde</p>
+            {% endif %}
+            
+            <form method="GET" action="/" class="row g-2 justify-content-center mt-3">
+                <div class="col-md-5">
+                    {% if LANGUAGE_CODE == 'ar' %}
+                        <input type="text" name="q" class="form-control form-control-lg border-0 shadow-sm" placeholder="ابحث عن عنوان الإعلان..." value="{{ query }}">
+                    {% elif LANGUAGE_CODE == 'en' %}
+                        <input type="text" name="q" class="form-control form-control-lg border-0 shadow-sm" placeholder="Search job title..." value="{{ query }}">
+                    {% else %}
+                        <input type="text" name="q" class="form-control form-control-lg border-0 shadow-sm" placeholder="İlan başlığı ara..." value="{{ query }}">
+                    {% endif %}
+                </div>
+                <div class="col-md-3">
+                    <select name="job_type" class="form-select form-control-lg border-0 shadow-sm">
+                        {% if LANGUAGE_CODE == 'ar' %}
+                            <option value="">جميع أنواع العمل</option>
+                            <option value="Staj (Zorunlu / Gönüllü)" {% if job_type == 'Staj (Zorunlu / Gönüllü)' %}selected{% endif %}>تدريب إلزامي / تطوعي</option>
+                            <option value="Yarı Zamanlı" {% if job_type == 'Yarı Zamanlı' %}selected{% endif %}>دوام جزئي</option>
+                            <option value="Tam Zamanlı" {% if job_type == 'Tam Zamanlı' %}selected{% endif %}>دوام كامل</option>
+                        {% elif LANGUAGE_CODE == 'en' %}
+                            <option value="">All Job Types</option>
+                            <option value="Staj (Zorunlu / Gönüllü)" {% if job_type == 'Staj (Zorunlu / Gönüllü)' %}selected{% endif %}>Internship (Mandatory / Voluntary)</option>
+                            <option value="Yarı Zamanlı" {% if job_type == 'Yarı Zamanlı' %}selected{% endif %}>Part-Time</option>
+                            <option value="Tam Zamanlı" {% if job_type == 'Tam Zamanlı' %}selected{% endif %}>Full-Time</option>
+                        {% else %}
+                            <option value="">Tüm Çalışma Türleri</option>
+                            <option value="Staj (Zorunlu / Gönüllü)" {% if job_type == 'Staj (Zorunlu / Gönüllü)' %}selected{% endif %}>Staj (Zorunlu / Gönüllü)</option>
+                            <option value="Yarı Zamanlı" {% if job_type == 'Yarı Zamanlı' %}selected{% endif %}>Yarı Zamanlı</option>
+                            <option value="Tam Zamanlı" {% if job_type == 'Tam Zamanlı' %}selected{% endif %}>Tam Zamanlı</option>
+                        {% endif %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary btn-lg w-100 shadow-sm">
+                        <i class="bi bi-search"></i> 
+                        {% if LANGUAGE_CODE == 'ar' %} بحث 
+                        {% elif LANGUAGE_CODE == 'en' %} Search 
+                        {% else %} Ara {% endif %}
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container mb-5">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm rounded-3" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- إحصائيات الطالب وطلباته -->
+        {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
+            <div class="row mb-4">
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-primary text-white p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-1">
+                                    {% if LANGUAGE_CODE == 'ar' %}إجمالي الطلبات{% elif LANGUAGE_CODE == 'en' %}Total Applications{% else %}Toplam Başvuru{% endif %}
+                                </h6>
+                                <h3 class="fw-bold mb-0">{{ total_applications }}</h3>
+                            </div>
+                            <i class="bi bi-journal-text fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-warning text-dark p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-dark opacity-75 mb-1">
+                                    {% if LANGUAGE_CODE == 'ar' %}الطلبات المعلقة{% elif LANGUAGE_CODE == 'en' %}Pending Applications{% else %}Bekleyen Başvurular{% endif %}
+                                </h6>
+                                <h3 class="fw-bold mb-0">{{ pending_applications }}</h3>
+                            </div>
+                            <i class="bi bi-hourglass-split fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <div class="card border-0 shadow-sm rounded-4 bg-success text-white p-3">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="text-white-50 mb-1">
+                                    {% if LANGUAGE_CODE == 'ar' %}الطلبات المقبولة{% elif LANGUAGE_CODE == 'en' %}Approved Applications{% else %}Onaylanan Başvurular{% endif %}
+                                </h6>
+                                <h3 class="fw-bold mb-0">{{ approved_applications }}</h3>
+                            </div>
+                            <i class="bi bi-check-circle fs-1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- جدول الطلبات المقدمة -->
+            <div class="card shadow-sm border-0 rounded-4 p-4 mb-5 bg-white">
+                <h4 class="fw-bold text-dark mb-3">
+                    <i class="bi bi-send-check text-success"></i> 
+                    {% if LANGUAGE_CODE == 'ar' %}الطلبات المقدمة{% elif LANGUAGE_CODE == 'en' %}My Applications{% else %}Yaptığım Başvurular{% endif %}
+                </h4>
+                {% if applications %}
+                    <div class="table-responsive">
+                        <table class="table align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>{% if LANGUAGE_CODE == 'ar' %}عنوان الإعلان{% elif LANGUAGE_CODE == 'en' %}Job Title{% else %}İlan Başlığı{% endif %}</th>
+                                    <th>{% if LANGUAGE_CODE == 'ar' %}الشركة{% elif LANGUAGE_CODE == 'en' %}Company{% else %}Şirket{% endif %}</th>
+                                    <th>{% if LANGUAGE_CODE == 'ar' %}نوع العمل{% elif LANGUAGE_CODE == 'en' %}Job Type{% else %}Çalışma Türü{% endif %}</th>
+                                    <th>{% if LANGUAGE_CODE == 'ar' %}تاريخ التقديم{% elif LANGUAGE_CODE == 'en' %}Application Date{% else %}Başvuru Tarihi{% endif %}</th>
+                                    <th>{% if LANGUAGE_CODE == 'ar' %}الحالة{% elif LANGUAGE_CODE == 'en' %}Status{% else %}Durum{% endif %}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for app in applications %}
+                                    <tr>
+                                        <td class="fw-bold">{{ app.job_posting.title }}</td>
+                                        <td>{{ app.job_posting.company.name }}</td>
+                                        <td><span class="badge bg-secondary">{{ app.job_posting.get_job_type_display }}</span></td>
+                                        <td>{{ app.applied_at|date:"d M Y - H:i" }}</td>
+                                        <td>
+                                            {% if app.status == 'pending' %}
+                                                <span class="badge bg-warning text-dark">
+                                                    {% if LANGUAGE_CODE == 'ar' %}قيد الانتظار{% elif LANGUAGE_CODE == 'en' %}Pending{% else %}Beklemede{% endif %}
+                                                </span>
+                                            {% elif app.status == 'accepted' %}
+                                                <span class="badge bg-success">
+                                                    {% if LANGUAGE_CODE == 'ar' %}تم القبول{% elif LANGUAGE_CODE == 'en' %}Accepted{% else %}Kabul Edildi{% endif %}
+                                                </span>
+                                            {% else %}
+                                                <span class="badge bg-danger">
+                                                    {% if LANGUAGE_CODE == 'ar' %}مرفوض{% elif LANGUAGE_CODE == 'en' %}Rejected{% else %}Reddedildi{% endif %}
+                                                </span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="alert alert-light border text-center py-3 text-muted mb-0">
+                        {% if LANGUAGE_CODE == 'ar' %}لم تقم بأي تقديم على الوظائف بعد. يمكنك التقديم من الإعلانات أدناه.
+                        {% elif LANGUAGE_CODE == 'en' %}You haven't applied to any jobs yet. You can apply from the listings below.
+                        {% else %}Henüz herhangi bir ilana başvuru yapmadınız. Aşağıdaki ilanlardan başvuru yapabilirsiniz.{% endif %}
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <!-- قائمة الإعلانات المتاحة -->
+        <h3 class="fw-bold text-dark mb-4">
+            <i class="bi bi-briefcase text-primary"></i> 
+            {% if LANGUAGE_CODE == 'ar' %}الإعلانات الحالية{% elif LANGUAGE_CODE == 'en' %}Current Postings{% else %}Güncel İlanlar{% endif %}
+        </h3>
+
+        <div class="row">
+            {% for post in postings %}
+                <div class="col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm border-0 rounded-4 p-3 bg-white">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-3 py-2 rounded-pill">
+                                    {{ post.get_job_type_display }}
+                                </span>
+                                <small class="text-muted"><i class="bi bi-calendar3"></i> {{ post.created_at|date:"d M Y" }}</small>
+                            </div>
+                            <h4 class="card-title fw-bold text-dark mt-2 mb-2">{{ post.title }}</h4>
+                            <p class="text-secondary small mb-3">
+                                <i class="bi bi-building"></i> {{ post.company.name }} &nbsp;|&nbsp; 
+                                <i class="bi bi-geo-alt"></i> {{ post.company.location }}
+                                <span class="ms-2 badge bg-info bg-opacity-15 text-dark">
+                                    <i class="bi bi-people"></i> 
+                                    {% if LANGUAGE_CODE == 'ar' %}المتقدمون{% elif LANGUAGE_CODE == 'en' %}Applicants{% else %}Başvuran{% endif %}: {{ post.applicant_count }}
+                                </span>
+                            </p>
+                            
+                            <p class="card-text text-secondary mb-3">{{ post.description }}</p>
+
+                            {% if post.skills.all %}
+                                <div class="mb-3">
+                                    {% for skill in post.skills.all %}
+                                        <span class="badge bg-light text-secondary border me-1">{{ skill.name }}</span>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                        </div>
+
+                        <div class="card-footer bg-white border-0 pt-0 pb-3">
+                            {% if user.is_authenticated %}
+                                <form method="POST" action="/basvuru/{{ post.id }}/">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-primary w-100 fw-bold py-2">
+                                        <i class="bi bi-send"></i> 
+                                        {% if LANGUAGE_CODE == 'ar' %}تقديم الطلب{% elif LANGUAGE_CODE == 'en' %}Apply{% else %}Başvur{% endif %}
+                                    </button>
+                                </form>
+                            {% else %}
+                                <a href="/giris/" class="btn btn-outline-primary w-100 fw-bold py-2">
+                                    {% if LANGUAGE_CODE == 'ar' %}تسجيل الدخول للتقديم{% elif LANGUAGE_CODE == 'en' %}Login to Apply{% else %}Başvurmak İçin Giriş Yap{% endif %}
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            {% empty %}
+                <div class="col-12 text-center py-5">
+                    <div class="alert alert-light border p-5 shadow-sm rounded-4">
+                        <i class="bi bi-folder-open fs-1 text-muted mb-3 d-block"></i>
+                        <p class="text-muted fs-5 mb-0">
+                            {% if LANGUAGE_CODE == 'ar' %}لا توجد إعلانات نشطة مطابقة لبحثك.
+                            {% elif LANGUAGE_CODE == 'en' %}No active job postings match your criteria.
+                            {% else %}Aradığınız kriterlere uygun aktif ilan bulunmamaktadır.{% endif %}
+                        </p>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="text-center py-4 text-muted border-top mt-auto bg-white shadow-sm">
+        <small>© 2026 Staj & Kariyer Portalı - 
+            {% if LANGUAGE_CODE == 'ar' %}جميع الحقوق محفوظة.{% elif LANGUAGE_CODE == 'en' %}All rights reserved.{% else %}Tüm hakları saklıdır.{% endif %}
+        </small>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
