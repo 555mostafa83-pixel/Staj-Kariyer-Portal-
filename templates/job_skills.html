@@ -1,0 +1,13 @@
+<fieldset class="job-skills">
+    <legend>{% if LANGUAGE_CODE == 'tr' %}Aranan yetenekler (isteğe bağlı){% elif LANGUAGE_CODE == 'en' %}Required skills (optional){% else %}المهارات المطلوبة (اختياري){% endif %}</legend>
+    <div class="skill-options">
+        {% for skill in skills %}
+            <label>
+                <input type="checkbox" name="skills" value="{{ skill.pk }}"{% if skill in selected %} checked{% endif %}>
+                <bdi>{{ skill.name }}</bdi>
+            </label>
+        {% empty %}
+            <a href="{% url 'dashboard_section' 'skills' %}">{% if LANGUAGE_CODE == 'tr' %}Yetenek ekle{% elif LANGUAGE_CODE == 'en' %}Add a skill{% else %}إضافة مهارة{% endif %}</a>
+        {% endfor %}
+    </div>
+</fieldset>

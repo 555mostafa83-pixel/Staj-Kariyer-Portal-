@@ -23,6 +23,8 @@ from django.http import JsonResponse
 from django.core.validators import URLValidator
 from django.core.exceptions import ValidationError
 from django.db.models import Count, Q
+from django.db import transaction
+from django.forms import ModelMultipleChoiceField
 from django.utils.translation import get_language
 from .models import JobPosting, StudentProfile, Application, Notification, Company, Skill
 from .forms import StudentRegisterForm
@@ -47,7 +49,7 @@ def _tr(request, ar_text, tr_text, en_text):
 
 # 1. الصفحة الرئيسية ولوحة تحكم الطالب (مع تحقيق الشرط 9: JOIN و GROUP BY + Aggregate)
 def home(request):
-    postings = JobPosting.objects.filter(is_active=True).annotate(
+    postings = JobPosting.objects.filter(is_active=True).prefetch_related('skills').annotate(
         applicant_count=Count('applications')
     ).order_by('-created_at')
 
@@ -810,20 +812,38 @@ def dashboard_section(request, section):
                     _tr(request, "تمت إضافة الشركة بنجاح.", "Şirket başarıyla eklendi.", "Company added successfully."),
                 )
         elif section == 'jobs':
+            field = ModelMultipleChoiceField(queryset=Skill.objects.all(), required=False)
+            try:
+                selected = list(field.clean(request.POST.getlist('skills')))
+            except (ValidationError, OverflowError):
+                messages.error(request, _tr(
+                    request, "تحقق من المهارات المختارة.", "Seçilen yetenekleri kontrol edin.",
+                    "Check the selected skills.",
+                ))
+                return redirect('dashboard_section', section=section)
+
+            if request.POST.get('action') == 'update_skills':
+                job = get_object_or_404(JobPosting, pk=request.POST.get('job_id'))
+                job.skills.set(selected)
+                messages.success(request, _tr(
+                    request, "تم تحديث مهارات الإعلان.", "İlanın yetenekleri güncellendi.",
+                    "Posting skills updated.",
+                ))
+                return redirect('dashboard_section', section=section)
+
             company_id = request.POST.get('company')
             title = request.POST.get('title', '').strip()
             job_type = request.POST.get('job_type', 'internship')
             description = request.POST.get('description', '').strip()
             is_active = request.POST.get('is_active') == 'on'
-            skill_ids = request.POST.getlist('skills')
             if company_id and title:
                 company = get_object_or_404(Company, id=company_id)
-                job = JobPosting.objects.create(
-                    company=company, title=title, job_type=job_type,
-                    description=description, is_active=is_active
-                )
-                if skill_ids:
-                    job.skills.set(skill_ids)
+                with transaction.atomic():
+                    job = JobPosting.objects.create(
+                        company=company, title=title, job_type=job_type,
+                        description=description, is_active=is_active
+                    )
+                    job.skills.set(selected)
                 messages.success(
                     request,
                     _tr(request, "تمت إضافة الإعلان بنجاح.", "İlan başarıyla eklendi.", "Posting added successfully."),
@@ -918,7 +938,7 @@ def dashboard_section(request, section):
         'items': items,
         'q': q,
         'companies': Company.objects.all(),
-        'skills': Skill.objects.all(),
+        'skills': Skill.objects.order_by('name'),
         'job_types': JobPosting.JOB_TYPES,
     }
     return render(request, 'dashboard_section.html', context)
