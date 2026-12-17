@@ -1,0 +1,16 @@
+<script>
+(() => {
+    const field = document.querySelector('input[name="phone"]');
+    if (!field) return;
+    const message = {
+        ar: "أدخل رقم الهاتف بالأرقام فقط.",
+        en: "Enter digits only for the phone number.",
+        tr: "Telefon numarası yalnızca rakamlardan oluşmalıdır."
+    }[document.documentElement.lang] || "Telefon numarası yalnızca rakamlardan oluşmalıdır.";
+    field.title = message;
+    field.addEventListener("input", () => {
+        field.setCustomValidity(field.validity.patternMismatch ? message : "");
+        if (field.validity.patternMismatch) field.reportValidity();
+    });
+})();
+</script>

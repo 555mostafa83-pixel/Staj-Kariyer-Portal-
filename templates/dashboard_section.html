@@ -263,7 +263,7 @@
                         <input type="password" name="password" placeholder="{% if LANGUAGE_CODE == 'tr' %}Şifre{% elif LANGUAGE_CODE == 'en' %}Password{% else %}كلمة المرور{% endif %}" required class="form-control-custom">
                         <input type="text" name="university" placeholder="{% if LANGUAGE_CODE == 'tr' %}Üniversite{% elif LANGUAGE_CODE == 'en' %}University{% else %}الجامعة{% endif %}" required class="form-control-custom">
                         <input type="text" name="department" placeholder="{% if LANGUAGE_CODE == 'tr' %}Bölüm{% elif LANGUAGE_CODE == 'en' %}Department{% else %}القسم{% endif %}" required class="form-control-custom">
-                        <input type="text" name="phone" placeholder="{% if LANGUAGE_CODE == 'tr' %}Telefon Numarası{% elif LANGUAGE_CODE == 'en' %}Phone Number{% else %}رقم الهاتف{% endif %}" required class="form-control-custom">
+                        <input type="tel" inputmode="numeric" maxlength="20" pattern="[0-9٠-٩۰-۹]+" name="phone" placeholder="{% if LANGUAGE_CODE == 'tr' %}Telefon Numarası{% elif LANGUAGE_CODE == 'en' %}Phone Number{% else %}رقم الهاتف{% endif %}" required class="form-control-custom">
                         <button type="submit" class="btn-primary-custom">+ {% if LANGUAGE_CODE == 'tr' %}Öğrenci Profilini Kaydet{% elif LANGUAGE_CODE == 'en' %}Save Student Profile{% else %}حفظ ملف طالب{% endif %}</button>
                     </form>
                 {% elif section == 'users' %}
@@ -365,5 +365,6 @@
             </div>
         </main>
     </div>
+{% include 'phone_validation.html' %}
 </body>
 </html>

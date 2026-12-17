@@ -27,7 +27,7 @@ from django.db import transaction
 from django.forms import ModelMultipleChoiceField
 from django.utils.translation import get_language
 from .models import JobPosting, StudentProfile, Application, Company, Skill
-from .forms import StudentRegisterForm
+from .forms import PhoneField, StudentRegisterForm
 from .notices import job_snapshot, notify_job_change, display_parts
 
 
@@ -611,7 +611,11 @@ def forgot_password_view(request):
         return redirect('login')
     if request.method == 'POST':
         email = request.POST.get('email')
-        phone = request.POST.get('phone')
+        try:
+            phone = PhoneField().clean(request.POST.get('phone'))
+        except ValidationError as exc:
+            messages.error(request, exc.messages[0])
+            return redirect('forgot_password')
 
         try:
             user = User.objects.get(email=email)
@@ -881,7 +885,11 @@ def dashboard_section(request, section):
             password = request.POST.get('password', '').strip()
             university = request.POST.get('university', '').strip()
             department = request.POST.get('department', '').strip()
-            phone = request.POST.get('phone', '').strip()
+            try:
+                phone = PhoneField().clean(request.POST.get('phone'))
+            except ValidationError as exc:
+                messages.error(request, exc.messages[0])
+                return redirect('dashboard_section', section=section)
             if username and password and university and department:
                 user, created = User.objects.get_or_create(username=username)
                 if created:

@@ -1,4 +1,5 @@
 from django.contrib import admin
+from .forms import PhoneField
 from .notices import job_snapshot, notify_job_change
 from .models import Company, JobPosting, Application, Skill, StudentProfile
 
@@ -11,6 +12,11 @@ class SkillAdmin(admin.ModelAdmin):
 
 @admin.register(StudentProfile)
 class StudentProfileAdmin(admin.ModelAdmin):
+    def formfield_for_dbfield(self, db_field, request, **kwargs):
+        if db_field.name == "phone":
+            return PhoneField(label=db_field.verbose_name, required=not db_field.blank)
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
+
     list_display = ('user', 'university', 'department', 'phone')
     search_fields = ('user__username', 'university', 'department')
 
