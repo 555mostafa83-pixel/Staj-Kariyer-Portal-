@@ -1,0 +1,11 @@
+{% if required_skills %}
+    <div class="d-flex flex-wrap gap-1 mb-3">
+        {% for skill in required_skills %}
+            {% if skill.pk in my_skill_ids %}
+                <span class="badge text-bg-success text-wrap" dir="auto"><span aria-hidden="true">✓ </span><span class="visually-hidden">{% if LANGUAGE_CODE == 'ar' %}ضمن مهاراتي{% elif LANGUAGE_CODE == 'en' %}Matched skill{% else %}Eşleşen yetenek{% endif %} </span>{{ skill.name }}</span>
+            {% else %}
+                <span class="badge bg-light text-secondary border text-wrap" dir="auto">{{ skill.name }}</span>
+            {% endif %}
+        {% endfor %}
+    </div>
+{% endif %}

@@ -10,6 +10,8 @@
 2. Başvurmak için **Kayıt Ol** üzerinden öğrenci hesabı oluşturup **Giriş Yap** seçeneğiyle oturum açabilirsiniz.
 3. Uygun ilanda **Başvur** seçeneğini kullanabilirsiniz. Başvuru durumunu profilinizde, sonucu bildirimlerinizde görebilirsiniz.
 
+Öğrenciler **Profil → Yeteneklerim** bölümünde birden fazla yetenek seçebilir. İlanlarda profil ile eşleşen yetenekler yeşil ve ✓ işaretli görünür. Diğerleri gri görünür. Bu karşılaştırma başvuruyu engellemez. Yönetici, öğrencinin seçtiği yetenekleri **Öğrenciler** bölümünde CV ile birlikte görebilir.
+
 Yönetici yetkisine sahip kullanıcılar [yönetim panelinden](https://staj-kariyer-portal.onrender.com/dashboard/) şirket ve ilan ekleyebilir, başvuruları kabul edebilir veya reddedebilir.
 
 ## Proje Hakkında
@@ -58,6 +60,7 @@ Uygulama Türkçe, İngilizce ve Arapça dil seçeneklerini destekler.
 erDiagram
     USER ||--o| STUDENT_PROFILE : has
     STUDENT_PROFILE ||--o| STUDENT_CV : owns
+    STUDENT_PROFILE }o--o{ SKILL : has
     USER ||--o{ APPLICATION : submits
     USER ||--o{ NOTIFICATION : receives
     COMPANY ||--o{ JOB_POSTING : publishes

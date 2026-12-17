@@ -37,6 +37,8 @@ class StudentProfile(models.Model):
     department = models.CharField(max_length=150, verbose_name="Bölüm")
     phone = models.CharField(max_length=20, blank=True, verbose_name="Telefon Numarası")
 
+    skills = models.ManyToManyField(Skill, blank=True, related_name='students', verbose_name='Yetenekler')
+
     # Keep the old storage key for recovery of uploads predating migration 0006.
     cv = models.FileField(upload_to='cvs/', blank=True, null=True, editable=False, verbose_name="Özgeçmiş (CV)")
 

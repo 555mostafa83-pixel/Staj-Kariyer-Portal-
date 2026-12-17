@@ -1,3 +1,5 @@
+{% load i18n %}
+{% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -52,6 +54,29 @@
                 </div>
             </div>
         </div>
+
+        {% if not user.is_staff and not user.is_superuser %}
+        <form id="my-skills" method="post" class="card shadow-sm border-0 rounded-4 p-4 mb-4" lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
+            {% csrf_token %}
+            <fieldset>
+                <legend class="h4 fw-bold mb-2">{% if LANGUAGE_CODE == 'ar' %}مهاراتي{% elif LANGUAGE_CODE == 'en' %}My skills{% else %}Yeteneklerim{% endif %}</legend>
+                {% if available_skills %}
+                    <p class="text-secondary small">{% if LANGUAGE_CODE == 'ar' %}اختر مهاراتك واحفظها. ستظهر المهارات المطابقة في الإعلانات باللون الأخضر مع علامة ✓.{% elif LANGUAGE_CODE == 'en' %}Select and save your skills. Matching skills in job postings appear in green with a check mark.{% else %}Yeteneklerinizi seçip kaydedin. İlanlarda eşleşen yetenekler yeşil renkte ve ✓ işaretiyle görünür.{% endif %}</p>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        {% for skill in available_skills %}
+                            <label class="d-inline-flex align-items-center gap-2 rounded-3 border px-3 py-2 bg-light text-break" style="cursor:pointer">
+                                <input type="checkbox" class="form-check-input mt-0" name="skills" value="{{ skill.pk }}"{% if skill.pk in my_skill_ids %} checked{% endif %}>
+                                <bdi>{{ skill.name }}</bdi>
+                            </label>
+                        {% endfor %}
+                    </div>
+                    <button class="btn btn-primary fw-semibold px-4" type="submit" name="save_skills" value="1">{% if LANGUAGE_CODE == 'ar' %}حفظ المهارات{% elif LANGUAGE_CODE == 'en' %}Save skills{% else %}Yetenekleri Kaydet{% endif %}</button>
+                {% else %}
+                    <p class="text-secondary mb-0">{% if LANGUAGE_CODE == 'ar' %}لا توجد مهارات متاحة حاليًا.{% elif LANGUAGE_CODE == 'en' %}No skills are available yet.{% else %}Henüz seçilebilir yetenek yok.{% endif %}</p>
+                {% endif %}
+            </fieldset>
+        </form>
+        {% endif %}
 
         <!-- 2. قسم الإحصائيات والأرقام -->
         <div class="row mb-4">
@@ -188,6 +213,7 @@
                                     <i class="bi bi-geo-alt"></i> {{ job.company.location }}
                                 </p>
                                 <p class="small text-dark mb-3">{{ job.description|truncatechars:90 }}</p>
+                                {% include "posting_skills.html" with required_skills=job.skills.all %}
                                 <div class="mt-auto">
                                     <form action="{% url 'apply_job' job.id %}" method="POST">
                                         {% csrf_token %}

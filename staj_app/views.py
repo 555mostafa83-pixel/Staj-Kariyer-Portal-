@@ -82,6 +82,7 @@ def home(request):
 
     context = {
         'postings': postings,
+        'my_skill_ids': set(profile.skills.values_list('pk', flat=True)) if profile else set(),
         'query': query,
         'job_type': job_type,
         'profile': profile,
@@ -506,6 +507,25 @@ def view_cv(request, profile_id):
 def profile_view(request):
     profile, created = StudentProfile.objects.get_or_create(user=request.user)
 
+    if request.method == 'POST' and 'save_skills' in request.POST:
+        if is_admin_user(request.user):
+            return redirect('admin_dashboard')
+        field = ModelMultipleChoiceField(queryset=Skill.objects.all(), required=False)
+        try:
+            selected = list(field.clean(request.POST.getlist('skills')))
+        except (ValidationError, OverflowError):
+            messages.error(request, _tr(
+                request, 'تحقق من المهارات المختارة وحاول مجددًا.',
+                'Seçtiğiniz yetenekleri kontrol edip tekrar deneyin.',
+                'Check your selected skills and try again.',
+            ))
+        else:
+            profile.skills.set(selected)
+            messages.success(request, _tr(
+                request, 'تم حفظ مهاراتك.', 'Yetenekleriniz kaydedildi.', 'Your skills have been saved.',
+            ))
+        return redirect('profile')
+
     if request.method == 'POST' and 'upload_cv' in request.POST:
         cv_file = request.FILES.get('cv')
         content = read_cv(cv_file)
@@ -532,7 +552,7 @@ def profile_view(request):
         return redirect('profile')
 
     applications = Application.objects.filter(student=request.user).order_by('-applied_at')
-    job_postings = JobPosting.objects.filter(is_active=True).annotate(applicant_count=Count('applications')).order_by('-created_at')
+    job_postings = JobPosting.objects.filter(is_active=True).prefetch_related('skills').annotate(applicant_count=Count('applications')).order_by('-created_at')
 
     total_applications = applications.count()
     pending_applications = applications.filter(status='pending').count()
@@ -540,6 +560,8 @@ def profile_view(request):
 
     context = {
         'profile': profile,
+        'available_skills': Skill.objects.order_by('name'),
+        'my_skill_ids': set(profile.skills.values_list('pk', flat=True)),
         'has_cv': StudentCV.objects.filter(profile=profile).exists(),
         'applications': applications,
         'job_postings': job_postings,
@@ -900,7 +922,7 @@ def dashboard_section(request, section):
 
     items = []
     if section == 'students':
-        qs = StudentProfile.objects.select_related('user', 'resume').defer('resume__content').order_by('-id')
+        qs = StudentProfile.objects.select_related('user', 'resume').defer('resume__content').prefetch_related('skills').order_by('-id')
         if q:
             qs = qs.filter(Q(user__username__icontains=q) | Q(university__icontains=q) | Q(department__icontains=q))
         items = list(qs)

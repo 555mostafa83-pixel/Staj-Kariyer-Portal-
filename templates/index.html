@@ -316,6 +316,16 @@
             </div>
         {% endif %}
 
+        {% if user.is_authenticated and not user.is_staff and not user.is_superuser %}
+            <div class="mb-3 d-flex flex-wrap gap-2 align-items-center">
+                <a href="{% url 'profile' %}#my-skills" class="btn btn-outline-primary rounded-pill btn-sm px-3 fw-semibold">
+                    {% if LANGUAGE_CODE == 'ar' %}اختيار مهاراتي{% elif LANGUAGE_CODE == 'en' %}Choose my skills{% else %}Yeteneklerimi seç{% endif %}
+                </a>
+                {% if my_skill_ids %}
+                    <span class="small text-success fw-semibold">{% if LANGUAGE_CODE == 'ar' %}✓ مهارة مطابقة لملفي{% elif LANGUAGE_CODE == 'en' %}✓ Matches my skills{% else %}✓ Yeteneklerimle eşleşiyor{% endif %}</span>
+                {% endif %}
+            </div>
+        {% endif %}
         <!-- قائمة الإعلانات المتاحة -->
         <h3 class="fw-bold text-dark mb-4">
             <i class="bi bi-briefcase text-primary"></i> 
@@ -345,13 +355,7 @@
                             
                             <p class="card-text text-secondary mb-3">{{ post.description }}</p>
 
-                            {% if post.skills.all %}
-                                <div class="mb-3">
-                                    {% for skill in post.skills.all %}
-                                        <span class="badge bg-light text-secondary border me-1">{{ skill.name }}</span>
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
+                            {% include "posting_skills.html" with required_skills=post.skills.all %}
                         </div>
 
                         <div class="card-footer bg-white border-0 pt-0 pb-3">

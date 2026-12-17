@@ -111,6 +111,10 @@
             border: 1px solid var(--border-color); border-radius: 8px;
             font-size: 0.9rem; background: #fff;
         }
+        .student-skill {
+            display: inline-block; margin: 3px 2px; padding: 3px 8px;
+            background: #eff6ff; color: #1d4ed8; border-radius: 6px; overflow-wrap: anywhere;
+        }
         .job-skills {
             grid-column: 1 / -1; min-width: 0; margin: 0; padding: 12px;
             border: 1px solid var(--border-color); border-radius: 10px;
@@ -305,6 +309,12 @@
                                         <div>{{ item.university }} - {{ item.department }}</div>
                                         <div>{% if LANGUAGE_CODE == 'tr' %}E-posta{% elif LANGUAGE_CODE == 'en' %}Email{% else %}البريد الإلكتروني{% endif %}: {{ item.user.email|default:"-" }}</div>
                                         <div>{% if LANGUAGE_CODE == 'tr' %}Telefon{% elif LANGUAGE_CODE == 'en' %}Phone{% else %}رقم الهاتف{% endif %}: {{ item.phone|default:"-" }}</div>
+                                        <div class="my-2">
+                                            <strong>{% if LANGUAGE_CODE == 'ar' %}المهارات{% elif LANGUAGE_CODE == 'en' %}Skills{% else %}Yetenekler{% endif %}</strong>
+                                            {% for skill in item.skills.all %}
+                                                <bdi class="student-skill">{{ skill.name }}</bdi>
+                                            {% empty %}—{% endfor %}
+                                        </div>
                                         {% if item.resume %}
                                             <a href="{% url 'view_cv' item.pk %}" target="_blank" rel="noopener" class="cv-link-btn">
                                                 {% if LANGUAGE_CODE == 'tr' %}CV Görüntüle{% elif LANGUAGE_CODE == 'en' %}View CV{% else %}عرض CV{% endif %}
