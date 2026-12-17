@@ -5,6 +5,10 @@ from django.urls import reverse
 from .models import Application, Company, JobPosting, Notification, Skill
 
 
+DATES = {"application_start": "2027-01-01", "application_end": "2027-01-31",
+         "internship_start": "2027-02-01", "internship_end": "2027-02-28"}
+
+
 class NotificationTests(TestCase):
     def setUp(self):
         self.a = User.objects.create_user("student1")
@@ -80,7 +84,7 @@ class NotificationTests(TestCase):
         self.assertEqual(self.a.notifications.count(), 2)
 
     def test_publishing_and_reading(self):
-        self.client.post(self.jobs, {"company": self.company.pk, "title": "New position",
+        self.client.post(self.jobs, {**DATES, "company": self.company.pk, "title": "New position",
                                      "description": "Demo", "is_active": "on"})
         for user in (self.a, self.b):
             self.assertEqual(user.notifications.get().event, "published")
@@ -118,7 +122,7 @@ class NotificationTests(TestCase):
         self.client.force_login(self.a)
         self.assertEqual(self.client.get(self.count).json()["count"], 1)
         self.client.force_login(self.manager)
-        self.client.post(self.jobs, {"title": "New", "description": "Demo", "company": self.company.pk,
+        self.client.post(self.jobs, {**DATES, "title": "New", "description": "Demo", "company": self.company.pk,
                                      "is_active": "on"})
         self.client.force_login(self.a)
         self.assertEqual(self.client.get(self.count).json()["count"], 2)
@@ -135,7 +139,7 @@ class NotificationTests(TestCase):
     def test_django_admin_create_and_update(self):
         self.manager.is_superuser = True
         self.manager.save()
-        data = {"company": self.company.pk, "title": "Sample", "description": "Details",
+        data = {**DATES, "company": self.company.pk, "title": "Sample", "description": "Details",
                 "job_type": "internship", "is_active": "on", "_save": "Save"}
         self.client.post(reverse("admin:staj_app_jobposting_add"), data)
         job = JobPosting.objects.get(title="Sample")

@@ -69,6 +69,7 @@ def job_snapshot(job):
         return None
     return (
         job.is_active, job.title, job.company_id, job.description, job.job_type,
+        *(getattr(job, key) for key in job.DATE_FIELDS),
         frozenset(job.skills.values_list("pk", flat=True)),
     )
 

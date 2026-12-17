@@ -214,9 +214,14 @@ def logout_user(request):
 
 # 5. التقديم على إعلان (Başvuru Yap)
 @login_required(login_url='login')
+@transaction.atomic
 def apply_job(request, job_id):
     if request.method == 'POST':
-        job = get_object_or_404(JobPosting, id=job_id)
+        job = get_object_or_404(JobPosting.objects.select_for_update(), id=job_id)
+        if job.application_state != "open":
+            messages.warning(request, _tr(request, "التقديم غير متاح حالياً.",
+                                          "Şu anda başvuru yapılamaz.", "Applications are not open."))
+            return redirect("home")
         already_applied = Application.objects.filter(student=request.user, job_posting=job).exists()
 
         if already_applied:
@@ -292,6 +297,16 @@ def _api_write_permission(request):
     return None
 
 
+def _set_schedule(job, data):
+    for key in job.DATE_FIELDS:
+        if key in data:
+            value = data[key]
+            if value is not None and not isinstance(value, str):
+                raise ValidationError(f"{key}: YYYY-MM-DD")
+            setattr(job, key, job._meta.get_field(key).to_python(value or None))
+    job.full_clean()
+
+
 def _job_json(job):
     return {
         'id': job.id,
@@ -299,6 +314,9 @@ def _job_json(job):
         'job_type': job.job_type,
         'description': job.description,
         'is_active': job.is_active,
+        **{key: getattr(job, key) for key in job.DATE_FIELDS},
+        'duration_days': job.duration_days,
+        'application_state': job.application_state,
         'created_at': job.created_at.isoformat(),
         'company': {'id': job.company_id, 'name': job.company.name, 'location': job.company.location},
         'skills': [{'id': skill.id, 'name': skill.name} for skill in job.skills.all()],
@@ -378,6 +396,10 @@ def jobs_api(request, job_id=None):
         if not isinstance(payload['is_active'], bool):
             return _api_error('is_active alanı true veya false olmalıdır.')
         job.is_active = payload['is_active']
+    try:
+        _set_schedule(job, payload)
+    except ValidationError as exc:
+        return _api_error(" ".join(exc.messages))
     job.save()
     if skills is not None:
         job.skills.set(skills)
@@ -740,6 +762,7 @@ def reset_password_view(request):
 @login_required(login_url='login')
 @user_passes_test(is_admin_user, login_url='home')
 def admin_dashboard(request):
+    today = timezone.localdate()
     status_filter = request.GET.get('status', 'all').strip()
     search_query = request.GET.get('q', '').strip()
 
@@ -763,7 +786,11 @@ def admin_dashboard(request):
 
     context = {
         'registered_students_count': StudentProfile.objects.count(),
-        'active_internships_count': JobPosting.objects.filter(is_active=True, job_type='internship').count(),
+        'active_internships_count': JobPosting.objects.filter(
+            Q(application_start__isnull=True) | Q(application_start__lte=today),
+            Q(application_end__isnull=True) | Q(application_end__gte=today),
+            is_active=True, job_type='internship',
+        ).count(),
         'partner_companies_count': Company.objects.count(),
         'pending_applications_count': Application.objects.filter(status='pending').count(),
         'recent_applications': applications_qs[:20],
@@ -850,6 +877,20 @@ def dashboard_section(request, section):
                 ))
                 return redirect('dashboard_section', section=section)
 
+            if request.POST.get('action') == 'update_schedule':
+                with transaction.atomic():
+                    job = get_object_or_404(JobPosting.objects.select_for_update(), pk=request.POST.get('job_id'))
+                    before = job_snapshot(job)
+                    try:
+                        _set_schedule(job, request.POST)
+                    except ValidationError as exc:
+                        messages.error(request, " ".join(exc.messages))
+                    else:
+                        job.save(update_fields=job.DATE_FIELDS)
+                        notify_job_change(job, before)
+                        messages.success(request, _tr(request, "تم تحديث المواعيد.", "Tarihler güncellendi.", "Dates updated."))
+                return redirect('dashboard_section', section=section)
+
             if request.POST.get('action') == 'update_skills':
                 with transaction.atomic():
                     job = get_object_or_404(JobPosting.objects.select_for_update(), pk=request.POST.get('job_id'))
@@ -870,10 +911,16 @@ def dashboard_section(request, section):
             if company_id and title:
                 company = get_object_or_404(Company, id=company_id)
                 with transaction.atomic():
-                    job = JobPosting.objects.create(
+                    job = JobPosting(
                         company=company, title=title, job_type=job_type,
                         description=description, is_active=is_active
                     )
+                    try:
+                        _set_schedule(job, request.POST)
+                    except ValidationError as exc:
+                        messages.error(request, " ".join(exc.messages))
+                        return redirect('dashboard_section', section=section)
+                    job.save()
                     job.skills.set(selected)
                     notify_job_change(job, None)
                 messages.success(

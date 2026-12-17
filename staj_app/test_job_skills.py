@@ -14,6 +14,8 @@ class JobSkillTests(TestCase):
         self.second = Skill.objects.create(name='Arduino')
         self.fields = {
             'company': Company.objects.create(name='Example', location='Siirt').pk,
+            'application_start': '2027-01-01', 'application_end': '2027-01-31',
+            'internship_start': '2027-02-01', 'internship_end': '2027-02-28',
             'title': 'Intern', 'description': 'Test', 'is_active': 'on',
         }
 

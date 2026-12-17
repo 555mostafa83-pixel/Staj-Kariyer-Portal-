@@ -1,4 +1,7 @@
 from django.db import models
+from django.core.exceptions import ValidationError
+from django.utils import timezone
+from django.utils.translation import get_language
 from django.contrib.auth.models import User
 
 
@@ -65,6 +68,53 @@ class JobPosting(models.Model):
     skills = models.ManyToManyField(Skill, related_name='job_postings', blank=True, verbose_name="Aranan Yetenekler")
     is_active = models.BooleanField(default=True, verbose_name="Başvuruya Açık")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Yayınlanma Tarihi")
+    application_start = models.DateField("Başvuru başlangıcı", null=True, blank=True)
+    application_end = models.DateField("Son başvuru tarihi", null=True, blank=True)
+    internship_start = models.DateField("Staj başlangıcı", null=True, blank=True)
+    internship_end = models.DateField("Staj bitişi", null=True, blank=True)
+    DATE_FIELDS = ("application_start", "application_end", "internship_start", "internship_end")
+
+    @property
+    def duration_days(self):
+        if self.internship_start and self.internship_end:
+            return (self.internship_end - self.internship_start).days + 1
+        return None
+
+    @property
+    def application_state(self):
+        today = timezone.localdate()
+        if not self.is_active or (self.application_end and today > self.application_end):
+            return "closed"
+        if self.application_start and today < self.application_start:
+            return "upcoming"
+        return "open"
+
+    def clean(self):
+        super().clean()
+        def invalid(tr, en, ar):
+            raise ValidationError({"ar": ar, "en": en}.get(get_language(), tr))
+
+        a, b, c, d = (getattr(self, key) for key in self.DATE_FIELDS)
+        if self.job_type == "internship":
+            # Allow edits to legacy postings until their first schedule is assigned.
+            if not any((a, b, c, d)) and self.pk and JobPosting.objects.filter(
+                pk=self.pk, job_type="internship", application_start=None
+            ).exists():
+                return
+            if not all((a, b, c, d)):
+                invalid("Başvuru ve staj tarihlerini eksiksiz girin.",
+                        "Enter all four application and internship dates.",
+                        "أدخل تواريخ بداية ونهاية التسجيل والتدريب.")
+            if b > c or c > d:
+                invalid("Başvurular en geç stajın ilk günü sona ermeli ve staj bitişi başlangıçtan önce olmamalıdır.",
+                        "Applications must end by the first internship day. Check the internship date order.",
+                        "يجب أن ينتهي التسجيل في موعد أقصاه أول يوم للتدريب، وألا تسبق نهاية التدريب بدايته.")
+        elif c or d:
+            invalid("Staj tarihleri yalnızca staj ilanları içindir.",
+                    "Internship dates are only for internships.", "تواريخ التدريب مخصصة لإعلانات التدريب فقط.")
+        if bool(a) != bool(b) or (a and a > b):
+            invalid("Başvuru başlangıç ve bitiş tarihlerini kontrol edin.",
+                    "Check both application dates and their order.", "تحقق من تاريخي التسجيل وترتيبهما.")
 
     def __str__(self):
         return f"{self.title} - {self.company.name}"

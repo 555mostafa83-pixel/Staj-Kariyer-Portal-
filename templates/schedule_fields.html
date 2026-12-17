@@ -1,0 +1,18 @@
+<fieldset class="schedule" data-type="{{ item.job_type|default:'internship' }}">
+    <legend>{% if LANGUAGE_CODE == 'ar' %}مواعيد التسجيل والتدريب{% elif LANGUAGE_CODE == 'en' %}Application and internship dates{% else %}Başvuru ve staj takvimi{% endif %}</legend>
+    <div class="schedule-grid">
+        <label>{% if LANGUAGE_CODE == 'ar' %}بداية التسجيل{% elif LANGUAGE_CODE == 'en' %}Applications open{% else %}Başvuru başlangıcı{% endif %}
+            <input class="form-control-custom" type="date" name="application_start" value="{{ item.application_start|date:'Y-m-d' }}">
+        </label>
+        <label>{% if LANGUAGE_CODE == 'ar' %}آخر يوم للتسجيل{% elif LANGUAGE_CODE == 'en' %}Application deadline{% else %}Son başvuru günü{% endif %}
+            <input class="form-control-custom" type="date" name="application_end" value="{{ item.application_end|date:'Y-m-d' }}">
+        </label>
+        <label class="internship-date">{% if LANGUAGE_CODE == 'ar' %}بداية التدريب{% elif LANGUAGE_CODE == 'en' %}Internship starts{% else %}Staj başlangıcı{% endif %}
+            <input class="form-control-custom" type="date" name="internship_start" value="{{ item.internship_start|date:'Y-m-d' }}">
+        </label>
+        <label class="internship-date">{% if LANGUAGE_CODE == 'ar' %}نهاية التدريب{% elif LANGUAGE_CODE == 'en' %}Internship ends{% else %}Staj bitişi{% endif %}
+            <input class="form-control-custom" type="date" name="internship_end" value="{{ item.internship_end|date:'Y-m-d' }}">
+        </label>
+    </div>
+    <output aria-live="polite" data-label="{% if LANGUAGE_CODE == 'ar' %}مدة التدريب بالأيام التقويمية{% elif LANGUAGE_CODE == 'en' %}Duration in calendar days{% else %}Staj süresi (takvim günü){% endif %}"></output>
+</fieldset>

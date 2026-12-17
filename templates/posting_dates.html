@@ -1,0 +1,14 @@
+{% if job.application_start %}
+<div style="padding:10px 12px;margin:10px 0;background:#eff6ff;border-radius:8px;color:#1e3a8a;font-size:.89rem;font-weight:400;line-height:1.7">
+    <div><strong>{% if LANGUAGE_CODE == 'ar' %}التسجيل{% elif LANGUAGE_CODE == 'en' %}Applications{% else %}Başvuru{% endif %}</strong> &nbsp;<bdi dir="ltr">{{ job.application_start|date:"d.m.Y" }} – {{ job.application_end|date:"d.m.Y" }}</bdi></div>
+    {% if job.internship_start %}
+    <div><strong>{% if LANGUAGE_CODE == 'ar' %}التدريب{% elif LANGUAGE_CODE == 'en' %}Internship{% else %}Staj{% endif %}</strong> &nbsp;<bdi dir="ltr">{{ job.internship_start|date:"d.m.Y" }} – {{ job.internship_end|date:"d.m.Y" }}</bdi></div>
+    <div>{% if LANGUAGE_CODE == 'ar' %}مدة التدريب بالأيام التقويمية{% elif LANGUAGE_CODE == 'en' %}Duration in calendar days{% else %}Staj süresi (takvim günü){% endif %} &nbsp;<strong>{{ job.duration_days }}</strong></div>
+    {% endif %}
+</div>
+{% endif %}
+{% if job.application_state == "upcoming" %}
+    <strong style="color:#92400e">{% if LANGUAGE_CODE == 'ar' %}لم يبدأ التسجيل بعد{% elif LANGUAGE_CODE == 'en' %}Applications have not opened yet{% else %}Başvurular henüz başlamadı{% endif %}</strong>
+{% elif job.application_state == "closed" %}
+    <strong style="color:#b91c1c">{% if LANGUAGE_CODE == 'ar' %}انتهى التسجيل{% elif LANGUAGE_CODE == 'en' %}Applications closed{% else %}Başvurular kapandı{% endif %}</strong>
+{% endif %}

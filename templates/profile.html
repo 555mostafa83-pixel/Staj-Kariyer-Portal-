@@ -169,7 +169,7 @@
                         <tbody>
                             {% for app in applications %}
                                 <tr>
-                                    <td class="fw-bold">{{ app.job_posting.title }}</td>
+                                    <td class="fw-bold">{{ app.job_posting.title }}{% include "posting_dates.html" with job=app.job_posting %}</td>
                                     <td>{{ app.job_posting.company.name }}</td>
                                     <td>
                                         <span class="badge bg-secondary">{{ app.job_posting.get_job_type_display }}</span>
@@ -214,14 +214,17 @@
                                     <i class="bi bi-geo-alt"></i> {{ job.company.location }}
                                 </p>
                                 <p class="small text-dark mb-3">{{ job.description|truncatechars:90 }}</p>
+                                {% include "posting_dates.html" with job=job %}
                                 {% include "posting_skills.html" with required_skills=job.skills.all %}
                                 <div class="mt-auto">
+                                    {% if job.application_state == "open" %}
                                     <form action="{% url 'apply_job' job.id %}" method="POST">
                                         {% csrf_token %}
                                         <button type="submit" class="btn btn-outline-primary btn-sm w-100">
-                                            <i class="bi bi-send"></i> Hemen Başvur
+                                            <i class="bi bi-send"></i> {% if LANGUAGE_CODE == 'ar' %}قدّم الآن{% elif LANGUAGE_CODE == 'en' %}Apply now{% else %}Hemen Başvur{% endif %}
                                         </button>
                                     </form>
+                                    {% endif %}
                                 </div>
                             </div>
                         </div>

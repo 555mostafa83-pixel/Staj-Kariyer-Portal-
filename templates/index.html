@@ -167,19 +167,19 @@
                     <select name="job_type" class="form-select form-control-lg border-0 shadow-sm">
                         {% if LANGUAGE_CODE == 'ar' %}
                             <option value="">جميع أنواع العمل</option>
-                            <option value="Staj (Zorunlu / Gönüllü)" {% if job_type == 'Staj (Zorunlu / Gönüllü)' %}selected{% endif %}>تدريب إلزامي / تطوعي</option>
-                            <option value="Yarı Zamanlı" {% if job_type == 'Yarı Zamanlı' %}selected{% endif %}>دوام جزئي</option>
-                            <option value="Tam Zamanlı" {% if job_type == 'Tam Zamanlı' %}selected{% endif %}>دوام كامل</option>
+                            <option value="internship" {% if job_type == 'internship' %}selected{% endif %}>تدريب إلزامي / تطوعي</option>
+                            <option value="part_time" {% if job_type == 'part_time' %}selected{% endif %}>دوام جزئي</option>
+                            <option value="full_time" {% if job_type == 'full_time' %}selected{% endif %}>دوام كامل</option>
                         {% elif LANGUAGE_CODE == 'en' %}
                             <option value="">All Job Types</option>
-                            <option value="Staj (Zorunlu / Gönüllü)" {% if job_type == 'Staj (Zorunlu / Gönüllü)' %}selected{% endif %}>Internship (Mandatory / Voluntary)</option>
-                            <option value="Yarı Zamanlı" {% if job_type == 'Yarı Zamanlı' %}selected{% endif %}>Part-Time</option>
-                            <option value="Tam Zamanlı" {% if job_type == 'Tam Zamanlı' %}selected{% endif %}>Full-Time</option>
+                            <option value="internship" {% if job_type == 'internship' %}selected{% endif %}>Internship (Mandatory / Voluntary)</option>
+                            <option value="part_time" {% if job_type == 'part_time' %}selected{% endif %}>Part-Time</option>
+                            <option value="full_time" {% if job_type == 'full_time' %}selected{% endif %}>Full-Time</option>
                         {% else %}
                             <option value="">Tüm Çalışma Türleri</option>
-                            <option value="Staj (Zorunlu / Gönüllü)" {% if job_type == 'Staj (Zorunlu / Gönüllü)' %}selected{% endif %}>Staj (Zorunlu / Gönüllü)</option>
-                            <option value="Yarı Zamanlı" {% if job_type == 'Yarı Zamanlı' %}selected{% endif %}>Yarı Zamanlı</option>
-                            <option value="Tam Zamanlı" {% if job_type == 'Tam Zamanlı' %}selected{% endif %}>Tam Zamanlı</option>
+                            <option value="internship" {% if job_type == 'internship' %}selected{% endif %}>Staj (Zorunlu / Gönüllü)</option>
+                            <option value="part_time" {% if job_type == 'part_time' %}selected{% endif %}>Yarı Zamanlı</option>
+                            <option value="full_time" {% if job_type == 'full_time' %}selected{% endif %}>Tam Zamanlı</option>
                         {% endif %}
                     </select>
                 </div>
@@ -271,7 +271,7 @@
                             <tbody>
                                 {% for app in applications %}
                                     <tr>
-                                        <td class="fw-bold">{{ app.job_posting.title }}</td>
+                                        <td class="fw-bold">{{ app.job_posting.title }}{% include "posting_dates.html" with job=app.job_posting %}</td>
                                         <td>{{ app.job_posting.company.name }}</td>
                                         <td><span class="badge bg-secondary">{{ app.job_posting.get_job_type_display }}</span></td>
                                         <td>{{ app.applied_at|date:"d M Y - H:i" }}</td>
@@ -344,9 +344,11 @@
                             
                             <p class="card-text text-secondary mb-3">{{ post.description }}</p>
 
-                            {% include "posting_skills.html" with required_skills=post.skills.all %}
+                            {% include "posting_dates.html" with job=post %}
+                                {% include "posting_skills.html" with required_skills=post.skills.all %}
                         </div>
 
+                        {% if post.application_state == "open" %}
                         <div class="card-footer bg-white border-0 pt-0 pb-3">
                             {% if user.is_authenticated %}
                                 <form method="POST" action="/basvuru/{{ post.id }}/">
@@ -362,6 +364,7 @@
                                 </a>
                             {% endif %}
                         </div>
+                        {% endif %}
                     </div>
                 </div>
             {% empty %}

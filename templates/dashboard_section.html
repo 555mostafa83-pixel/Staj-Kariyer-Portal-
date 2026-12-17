@@ -128,6 +128,11 @@
         }
         .skill-options input { margin: 0; accent-color: var(--accent-blue); }
         .skill-options label:has(:checked) { background: #eff6ff; border-color: #2563eb; color: #1d4ed8; }
+        .schedule { grid-column: 1/-1; min-width: 0; margin: 0; padding: 12px; background: #f8fafc; border: 1px solid #dbeafe; border-radius: 10px; }
+        .schedule legend, .schedule label { font-size: .86rem; font-weight: 600; color: #1e293b; }
+        .schedule-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); }
+        .schedule input { box-sizing: border-box; margin-top: 5px; color: #0f172a; }
+        .schedule output { color: #1d4ed8; font-weight: 600; font-size: .9rem; }
         .skill-editor summary { cursor: pointer; font-weight: 600; color: var(--accent-blue); margin-top: 8px; }
         .skill-editor form { max-width: 600px; margin-top: 10px; }
         .skill-editor button { margin-top: 8px; }
@@ -250,6 +255,7 @@
                             {% endfor %}
                         </select>
                         <input type="text" name="description" placeholder="{% if LANGUAGE_CODE == 'tr' %}Açıklama ve Şartlar{% elif LANGUAGE_CODE == 'en' %}Description & Requirements{% else %}الوصف والشروط{% endif %}" required class="form-control-custom">
+                        {% include "schedule_fields.html" %}
                         {% include "job_skills.html" %}
                         <label style="display:flex; align-items:center; gap:6px; font-size:0.9rem;">
                             <input type="checkbox" name="is_active" checked> {% if LANGUAGE_CODE == 'tr' %}Başvuruya Açık{% elif LANGUAGE_CODE == 'en' %}Open for Applications{% else %}متاح للتقديم{% endif %}
@@ -325,6 +331,17 @@
                                             </span>
                                         {% endif %}
                                     {% elif section == 'jobs' %}{{ item.company.name }} ({{ item.get_job_type_display }})
+                                        {% include "posting_dates.html" with job=item %}
+                                        <details class="skill-editor">
+                                            <summary>{% if LANGUAGE_CODE == 'ar' %}تعديل المواعيد{% elif LANGUAGE_CODE == 'en' %}Edit dates{% else %}Tarihleri düzenle{% endif %}</summary>
+                                            <form method="post">
+                                                {% csrf_token %}
+                                                <input type="hidden" name="action" value="update_schedule">
+                                                <input type="hidden" name="job_id" value="{{ item.pk }}">
+                                                {% include "schedule_fields.html" %}
+                                                <button class="btn-primary-custom">{% if LANGUAGE_CODE == 'ar' %}حفظ{% elif LANGUAGE_CODE == 'en' %}Save{% else %}Kaydet{% endif %}</button>
+                                            </form>
+                                        </details>
                                         {% with selected=item.skills.all %}
                                             {% if selected %}<div>{{ selected|join:", " }}</div>{% endif %}
                                             <details class="skill-editor">
@@ -366,5 +383,29 @@
         </main>
     </div>
 {% include 'phone_validation.html' %}
+<script>
+document.querySelectorAll('.schedule').forEach(box => {
+    const form = box.closest('form');
+    const type = form.elements.job_type;
+    const [start, deadline, first, last] = box.querySelectorAll('input');
+    const output = box.querySelector('output');
+    function refresh() {
+        const internship = (type ? type.value : box.dataset.type) === 'internship';
+        for (const input of [first, last]) {
+            input.closest('label').hidden = !internship;
+            input.disabled = !internship;
+            input.required = internship;
+        }
+        start.required = deadline.required = internship || !!start.value || !!deadline.value;
+        deadline.min = start.value;
+        first.min = deadline.value;
+        last.min = first.value;
+        const days = (last.valueAsNumber - first.valueAsNumber) / 86400000 + 1;
+        output.textContent = internship && days > 0 ? output.dataset.label + ' · ' + days : '';
+    }
+    form.addEventListener('input', refresh);
+    refresh();
+});
+</script>
 </body>
 </html>
