@@ -75,6 +75,7 @@ TEMPLATES = [
             'context_processors': [
                 'django.template.context_processors.request',
                 'django.contrib.auth.context_processors.auth',
+                'staj_app.notices.bell_context',
                 'django.contrib.messages.context_processors.messages',
                 'django.template.context_processors.i18n',  # مطلوب لدعم متغيرات اللغة في القوالب
             ],

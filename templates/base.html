@@ -38,9 +38,7 @@
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 {% if user.is_authenticated %}
                     <!-- زر الإشعارات -->
-                    <a href="{% url 'notifications_list' %}" class="btn btn-outline-light position-relative" title="İşlemler / الإشعارات">
-                        <i class="fas fa-bell"></i>
-                    </a>
+                    {% include "notification_bell.html" %}
                     <!-- زر لوحة التحكم والـ CV -->
                     <a href="{% url 'profile' %}" class="btn btn-primary btn-sm">
                         <i class="fas fa-user-cog me-1"></i>

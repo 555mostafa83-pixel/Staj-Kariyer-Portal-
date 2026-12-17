@@ -106,6 +106,8 @@ class Application(models.Model):
 # 6. نموذج الإشعارات (Notification Model) لدعم نظام الإشعارات والتنبيهات
 class Notification(models.Model):
     user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='notifications', verbose_name="Kullanıcı")
+    # An empty event denotes a legacy message already written in full.
+    event = models.CharField(max_length=24, blank=True, default='')
     message = models.TextField(verbose_name="Bildirim Mesajı")
     is_read = models.BooleanField(default=False, verbose_name="Okundu mu?")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="Oluşturulma Tarihi")
@@ -114,5 +116,6 @@ class Notification(models.Model):
         return f"Bildirim: {self.user.username} ({self.created_at.strftime('%d-%m-%Y')})"
 
     class Meta:
+        indexes = [models.Index(fields=['user', 'is_read'], name='notification_user_read')]
         verbose_name = "Bildirim"
         verbose_name_plural = "Bildirimler"

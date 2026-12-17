@@ -110,10 +110,7 @@
 
                 {% if user.is_authenticated %}
                     <!-- أيقونة الإشعارات -->
-                    <a href="{% url 'notifications_list' %}" class="btn btn-dark btn-sm rounded-circle border-secondary d-flex align-items-center justify-content-center" style="width: 36px; height: 36px;" title="İşlemler / الإشعارات">
-                        <i class="fas fa-bell"></i>
-                    </a>
-
+                    {% include "notification_bell.html" %}
                     <!-- زر لوحة التحكم -->
                     <a href="{% url 'profile' %}" class="btn btn-outline-light btn-sm rounded-pill px-3 fw-semibold">
                         <i class="bi bi-person-gear me-1"></i> 

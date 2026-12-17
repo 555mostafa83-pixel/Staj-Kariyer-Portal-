@@ -26,8 +26,9 @@ from django.db.models import Count, Q
 from django.db import transaction
 from django.forms import ModelMultipleChoiceField
 from django.utils.translation import get_language
-from .models import JobPosting, StudentProfile, Application, Notification, Company, Skill
+from .models import JobPosting, StudentProfile, Application, Company, Skill
 from .forms import StudentRegisterForm
+from .notices import job_snapshot, notify_job_change, label_for
 
 
 def is_admin_user(user):
@@ -305,6 +306,7 @@ def _job_json(job):
     }
 
 
+@transaction.atomic
 def jobs_api(request, job_id=None):
     allowed = ('GET', 'POST', 'PUT', 'PATCH', 'DELETE')
     if request.method not in allowed:
@@ -330,7 +332,7 @@ def jobs_api(request, job_id=None):
         return _api_error('Yeni ilan oluşturmak için /api/jobs/ adresini kullanın.', status=405)
     if job_id is None and request.method in ('PUT', 'PATCH', 'DELETE'):
         return _api_error('Güncelleme ve silme için ilan kimliği gereklidir.', status=400)
-    job = JobPosting.objects.filter(pk=job_id).first() if job_id is not None else None
+    job = JobPosting.objects.select_for_update().filter(pk=job_id).first() if job_id is not None else None
     if job_id is not None and job is None:
         return _api_error('İlan bulunamadı.', status=404)
     if request.method == 'DELETE':
@@ -367,6 +369,7 @@ def jobs_api(request, job_id=None):
         skills = list(Skill.objects.filter(id__in=ids))
         if len(skills) != len(set(ids)):
             return _api_error('skill_ids içinde bulunmayan bir beceri kimliği var.')
+    before = job_snapshot(job) if job else None
     if job is None:
         job = JobPosting(company=company, title=title, job_type=job_type, description=description)
     else:
@@ -378,6 +381,7 @@ def jobs_api(request, job_id=None):
     job.save()
     if skills is not None:
         job.skills.set(skills)
+    notify_job_change(job, before)
     job = JobPosting.objects.select_related('company').prefetch_related('skills').annotate(
         applicant_count=Count('applications', distinct=True)
     ).get(pk=job.pk)
@@ -573,10 +577,25 @@ def profile_view(request):
 
 
 # 8. صفحة عرض الإشعارات الخاصة بالطالب
+@never_cache
+@require_safe
+def unread_count(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({'count': 0}, status=401)
+    return JsonResponse({'count': request.user.notifications.filter(is_read=False).count(), 'user': request.user.pk})
+
+
+@never_cache
 @login_required(login_url='login')
+@require_safe
 def notifications_list(request):
-    notifications = request.user.notifications.all()
-    notifications.filter(is_read=False).update(is_read=True)
+    notifications = list(request.user.notifications.order_by('-created_at', '-pk'))
+    for notice in notifications:
+        notice.label = label_for(notice.event)
+    # Never mark a concurrent arrival that is not in this page.
+    unread = [notice.pk for notice in notifications if not notice.is_read]
+    if unread and request.method == 'GET':
+        request.user.notifications.filter(pk__in=unread).update(is_read=True)
     return render(request, 'notifications.html', {'notifications': notifications})
 
 
@@ -754,21 +773,13 @@ def admin_dashboard(request):
 # 13. تحديث حالة الطلب أو حذفه من لوحة القيادة
 @login_required(login_url='login')
 @user_passes_test(is_admin_user, login_url='home')
+@transaction.atomic
 def update_application_status(request, app_id, action):
     if request.method == 'POST' and action in ['accept', 'reject', 'delete']:
-        app_obj = get_object_or_404(Application, id=app_id)
+        app_obj = get_object_or_404(Application.objects.select_for_update(), id=app_id)
         if action == 'accept':
             app_obj.status = 'accepted'
             app_obj.save()
-            Notification.objects.create(
-                user=app_obj.student,
-                message=_tr(
-                    request,
-                    f"تم قبول طلبك على إعلان: {app_obj.job_posting.title}",
-                    f"'{app_obj.job_posting.title}' ilanına yaptığınız başvuru kabul edildi.",
-                    f"Your application for posting '{app_obj.job_posting.title}' has been accepted.",
-                ),
-            )
             messages.success(
                 request,
                 _tr(request, "تم قبول الطلب بنجاح.", "Başvuru başarıyla kabul edildi.", "Application accepted successfully."),
@@ -776,15 +787,6 @@ def update_application_status(request, app_id, action):
         elif action == 'reject':
             app_obj.status = 'rejected'
             app_obj.save()
-            Notification.objects.create(
-                user=app_obj.student,
-                message=_tr(
-                    request,
-                    f"تم رفض طلبك على إعلان: {app_obj.job_posting.title}",
-                    f"'{app_obj.job_posting.title}' ilanına yaptığınız başvuru reddedildi.",
-                    f"Your application for posting '{app_obj.job_posting.title}' has been rejected.",
-                ),
-            )
             messages.info(
                 request,
                 _tr(
@@ -845,8 +847,11 @@ def dashboard_section(request, section):
                 return redirect('dashboard_section', section=section)
 
             if request.POST.get('action') == 'update_skills':
-                job = get_object_or_404(JobPosting, pk=request.POST.get('job_id'))
-                job.skills.set(selected)
+                with transaction.atomic():
+                    job = get_object_or_404(JobPosting.objects.select_for_update(), pk=request.POST.get('job_id'))
+                    before = job_snapshot(job)
+                    job.skills.set(selected)
+                    notify_job_change(job, before)
                 messages.success(request, _tr(
                     request, "تم تحديث مهارات الإعلان.", "İlanın yetenekleri güncellendi.",
                     "Posting skills updated.",
@@ -866,6 +871,7 @@ def dashboard_section(request, section):
                         description=description, is_active=is_active
                     )
                     job.skills.set(selected)
+                    notify_job_change(job, None)
                 messages.success(
                     request,
                     _tr(request, "تمت إضافة الإعلان بنجاح.", "İlan başarıyla eklendi.", "Posting added successfully."),

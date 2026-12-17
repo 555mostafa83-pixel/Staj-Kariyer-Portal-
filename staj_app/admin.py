@@ -1,4 +1,5 @@
 from django.contrib import admin
+from .notices import job_snapshot, notify_job_change
 from .models import Company, JobPosting, Application, Skill, StudentProfile
 
 
@@ -26,6 +27,14 @@ class JobPostingAdmin(admin.ModelAdmin):
     list_filter = ('job_type', 'is_active')
     search_fields = ('title', 'company__name')
     filter_horizontal = ('skills',)  # لتسهيل اختيار المهارات المطلوبة في الإعلان بشكل منظم
+
+    def save_model(self, request, obj, form, change):
+        form.previous_job = job_snapshot(JobPosting.objects.get(pk=obj.pk)) if change else None
+        super().save_model(request, obj, form, change)
+
+    def save_related(self, request, form, formsets, change):
+        super().save_related(request, form, formsets, change)
+        notify_job_change(form.instance, form.previous_job)
 
 
 @admin.register(Application)

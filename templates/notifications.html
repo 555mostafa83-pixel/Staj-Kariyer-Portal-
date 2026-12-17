@@ -1,31 +1,35 @@
 {% extends 'base.html' %}
-
+{% load i18n %}
 {% block content %}
+{% get_current_language as lang %}
 <div class="container my-5">
     <div class="row justify-content-center">
         <div class="col-md-8">
-            <div class="card shadow-sm border-0">
-                <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="fas fa-bell me-2"></i> Bildirimlerim (الإشعارات)</h5>
-                    <span class="badge bg-primary">Sistem</span>
+            <div class="card shadow-sm border-0 overflow-hidden">
+                <div class="card-header bg-dark text-white p-3">
+                    <h1 class="h5 mb-0"><i class="fas fa-bell me-2"></i>
+                        {% if lang == 'ar' %}إشعاراتي{% elif lang == 'en' %}My notifications{% else %}Bildirimlerim{% endif %}
+                    </h1>
                 </div>
-                <div class="card-body p-0">
-                    <div class="list-group list-group-flush">
-                        {% for notif in notifications %}
-                            <div class="list-group-item list-group-item-action p-3 {% if not notif.is_read %}bg-light fw-bold{% endif %}">
-                                <div class="d-flex w-100 justify-content-between">
-                                    <h6 class="mb-1 text-primary">Sistem Bildirimi / إشعار النظام</h6>
-                                    <small class="text-muted">{{ notif.created_at|date:"d M Y, H:i" }}</small>
-                                </div>
-                                <p class="mb-1 text-secondary">{{ notif.message }}</p>
+                <div class="list-group list-group-flush">
+                    {% for notif in notifications %}
+                        <article class="list-group-item p-3 {% if not notif.is_read %}bg-primary-subtle{% endif %}">
+                            <div class="d-flex justify-content-between gap-2 flex-wrap mb-1">
+                                <h2 class="h6 text-primary-emphasis mb-0">
+                                    {{ notif.label }}
+                                    {% if not notif.is_read %}
+                                        <span class="badge bg-danger">{% if lang == 'ar' %}جديد{% elif lang == 'en' %}New{% else %}Yeni{% endif %}</span>
+                                    {% endif %}
+                                </h2>
+                                <small class="text-muted">{{ notif.created_at|date:"d M Y, H:i" }}</small>
                             </div>
-                        {% empty %}
-                            <div class="text-center p-4 text-muted">
-                                <i class="fas fa-bell-slash fa-2x mb-2"></i>
-                                <p class="mb-0">Henüz bildiriminiz bulunmuyor. / لا توجد إشعارات حالياً.</p>
-                            </div>
-                        {% endfor %}
-                    </div>
+                            <p class="mb-0 text-break"><bdi>{{ notif.message }}</bdi></p>
+                        </article>
+                    {% empty %}
+                        <p class="text-center p-4 mb-0 text-muted">
+                            {% if lang == 'ar' %}لا توجد إشعارات حاليًا.{% elif lang == 'en' %}No notifications yet.{% else %}Henüz bildiriminiz yok.{% endif %}
+                        </p>
+                    {% endfor %}
                 </div>
             </div>
         </div>

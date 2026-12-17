@@ -1,0 +1,49 @@
+{% load i18n %}
+{% get_current_language as lang %}
+{% with count=bell_count %}
+<a href="{% url 'notifications_list' %}" id="notification-bell"
+   class="btn btn-dark btn-sm rounded-circle border-secondary d-inline-flex align-items-center justify-content-center position-relative"
+   style="width:36px;height:36px;flex:none;margin-inline:5px;overflow:visible"
+   data-endpoint="{% url 'unread_count' %}" data-user="{{ user.pk|stringformat:'d' }}"
+   title="{% if lang == 'ar' %}الإشعارات{% elif lang == 'en' %}Notifications{% else %}Bildirimler{% endif %}">
+    <i class="{% if profile_nav %}bi bi-bell-fill{% else %}fas fa-bell{% endif %}" aria-hidden="true"></i>
+    <span class="visually-hidden">{% if lang == 'ar' %}الإشعارات غير المقروءة{% elif lang == 'en' %}Unread notifications{% else %}Okunmamış bildirimler{% endif %}</span>
+    <span id="unread-badge" aria-live="polite" aria-atomic="true" dir="ltr"
+          style="position:absolute;top:-6px;right:-8px;background:#dc2626;color:white;border:2px solid #0f172a;border-radius:99px;min-width:21px;padding:0 4px;font:700 12px/17px Arial,sans-serif;z-index:2"
+          {% if not count %}hidden{% endif %}>{{ count|stringformat:"d" }}</span>
+</a>
+{% endwith %}
+<script>
+(() => {
+    const bell = document.getElementById('notification-bell');
+    const badge = document.getElementById('unread-badge');
+    let loading = false;
+    async function refresh() {
+        if (document.hidden || loading) return;
+        loading = true;
+        try {
+            const response = await fetch(bell.dataset.endpoint, {cache: 'no-store', credentials: 'same-origin'});
+            if (response.status === 401) {
+                badge.hidden = true;
+                return;
+            }
+            if (!response.ok) return;
+            const data = await response.json();
+            if (String(data.user) !== bell.dataset.user) {
+                badge.hidden = true;
+                return;
+            }
+            if (badge.textContent !== String(data.count)) badge.textContent = String(data.count);
+            badge.hidden = data.count === 0;
+        } catch {
+            // Keep the last count during network interruptions.
+        } finally {
+            loading = false;
+        }
+    }
+    window.setInterval(refresh, 15000);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+    window.addEventListener('focus', refresh);
+})();
+</script>
