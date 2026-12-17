@@ -63,7 +63,7 @@
         }
         .brand-badge {
             width: 100%;
-            height: 58px;
+            height: 148px;
             border-radius: 8px;
             background: #ffffff;
             padding: 5px 8px;
@@ -77,6 +77,8 @@
             width: 100%;
             height: 100%;
             object-fit: contain;
+            /* Compensate for the white margins in the original logo. */
+            transform: translateY(6px) scale(1.32);
         }
         .brand-title {
             font-size: 1rem;
@@ -446,7 +448,7 @@
 <body>
     <aside class="sidebar">
         <div class="brand-box">
-            <div class="brand-badge"><img class="brand-logo" src="https://www.elkimak.com.tr/resimler/resimler/resim_md_16691251431955190468.png" alt="Siirt Üniversitesi logosu"></div>
+            <div class="brand-badge"><img class="brand-logo" src="{% static 'img/siirt-university.png' %}" alt="Siirt Üniversitesi logosu"></div>
             <div class="brand-subtitle">Staj &amp; Kariyer Portalı</div>
         </div>
 
