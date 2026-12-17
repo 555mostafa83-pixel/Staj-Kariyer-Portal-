@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load calendar_display i18n %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}" {% if LANGUAGE_CODE == 'ar' %}dir="rtl"{% endif %}>
@@ -274,7 +274,7 @@
                                         <td class="fw-bold">{{ app.job_posting.title }}{% include "posting_dates.html" with job=app.job_posting %}</td>
                                         <td>{{ app.job_posting.company.name }}</td>
                                         <td><span class="badge bg-secondary">{{ app.job_posting.get_job_type_display }}</span></td>
-                                        <td>{{ app.applied_at|date:"d M Y - H:i" }}</td>
+                                        <td>{{ app.applied_at|date:"j F Y - H:i"|calendar_digits }}</td>
                                         <td>
                                             {% if app.status == 'pending' %}
                                                 <span class="badge bg-warning text-dark">
@@ -330,7 +330,7 @@
                                 <span class="badge bg-primary bg-opacity-10 text-primary border border-primary-subtle px-3 py-2 rounded-pill">
                                     {{ post.get_job_type_display }}
                                 </span>
-                                <small class="text-muted"><i class="bi bi-calendar3"></i> {{ post.created_at|date:"d M Y" }}</small>
+                                <small class="text-muted"><i class="bi bi-calendar3"></i> {{ post.created_at|date:"j F Y"|calendar_digits }}</small>
                             </div>
                             <h4 class="card-title fw-bold text-dark mt-2 mb-2">{{ post.title }}</h4>
                             <p class="text-secondary small mb-3">

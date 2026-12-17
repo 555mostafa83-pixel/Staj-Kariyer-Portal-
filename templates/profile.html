@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load calendar_display i18n %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="tr">
@@ -174,7 +174,7 @@
                                     <td>
                                         <span class="badge bg-secondary">{{ app.job_posting.get_job_type_display }}</span>
                                     </td>
-                                    <td>{{ app.applied_at|date:"d M Y - H:i" }}</td>
+                                    <td>{{ app.applied_at|date:"j F Y - H:i"|calendar_digits }}</td>
                                     <td>
                                         {% if app.status == 'pending' %}
                                             <span class="badge bg-warning text-dark">Beklemede</span>

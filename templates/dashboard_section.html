@@ -131,6 +131,21 @@
         .schedule { grid-column: 1/-1; min-width: 0; margin: 0; padding: 12px; background: #f8fafc; border: 1px solid #dbeafe; border-radius: 10px; }
         .schedule legend, .schedule label { font-size: .86rem; font-weight: 600; color: #1e293b; }
         .schedule-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); }
+        .date-trigger { text-align: start; cursor: pointer; margin-top: 5px; color: #0f172a; }
+        .date-trigger::after { content: "▦"; float: inline-end; color: #1d4ed8; }
+        .date-trigger[aria-invalid=true] { border-color: #dc2626; }
+        .schedule-calendar { width: min(350px, 92vw); box-sizing: border-box; border: none; border-radius: 16px; padding: 14px; color: #0f172a; box-shadow: 0 14px 45px #0f172a33; }
+        .schedule-calendar::backdrop { background: #0f172a55; }
+        .schedule-calendar header, .schedule-calendar footer { display: flex; align-items: center; justify-content: space-between; }
+        .schedule-calendar button { border: none; background: transparent; font: inherit; color: inherit; cursor: pointer; border-radius: 8px; min-height: 36px; padding: 3px; }
+        .schedule-calendar header button { font-size: 24px; width: 38px; }
+        .schedule-calendar footer { color: #1d4ed8; margin-top: 8px; border-top: 1px solid #e2e8f0; }
+        .date-grid { display: grid; grid-template-columns: repeat(7, 1fr); text-align: center; gap: 2px; }
+        .date-grid span { font-size: 12px; padding: 9px 0; color: #475569; }
+        .schedule-calendar button:disabled { color: #94a3b8; cursor: default; }
+        .schedule-calendar button:enabled:hover { background: #dbeafe; }
+        .date-grid button[aria-current] { box-shadow: inset 0 0 0 1px #2563eb; }
+        .date-grid button[aria-pressed=true]:enabled { background: #1d4ed8; color: white; }
         .schedule input { box-sizing: border-box; margin-top: 5px; color: #0f172a; }
         .schedule output { color: #1d4ed8; font-weight: 600; font-size: .9rem; }
         .skill-editor summary { cursor: pointer; font-weight: 600; color: var(--accent-blue); margin-top: 8px; }
@@ -383,29 +398,6 @@
         </main>
     </div>
 {% include 'phone_validation.html' %}
-<script>
-document.querySelectorAll('.schedule').forEach(box => {
-    const form = box.closest('form');
-    const type = form.elements.job_type;
-    const [start, deadline, first, last] = box.querySelectorAll('input');
-    const output = box.querySelector('output');
-    function refresh() {
-        const internship = (type ? type.value : box.dataset.type) === 'internship';
-        for (const input of [first, last]) {
-            input.closest('label').hidden = !internship;
-            input.disabled = !internship;
-            input.required = internship;
-        }
-        start.required = deadline.required = internship || !!start.value || !!deadline.value;
-        deadline.min = start.value;
-        first.min = deadline.value;
-        last.min = first.value;
-        const days = (last.valueAsNumber - first.valueAsNumber) / 86400000 + 1;
-        output.textContent = internship && days > 0 ? output.dataset.label + ' · ' + days : '';
-    }
-    form.addEventListener('input', refresh);
-    refresh();
-});
-</script>
+<script src="{% static 'js/schedule.js' %}"></script>
 </body>
 </html>

@@ -1,4 +1,4 @@
-{% load i18n static %}
+{% load calendar_display i18n static %}
 {% get_current_language as LANGUAGE_CODE %}
 <!DOCTYPE html>
 <html lang="{{ LANGUAGE_CODE }}" dir="{% if LANGUAGE_CODE == 'ar' %}rtl{% else %}ltr{% endif %}">
@@ -560,7 +560,7 @@
                                 <td>{{ app.student.get_full_name|default:app.student.username }}</td>
                                 <td>{{ app.job_posting.company.name }}</td>
                                 <td>{{ app.job_posting.title }}</td>
-                                <td>{{ app.applied_at|date:"Y-m-d" }}</td>
+                                <td>{{ app.applied_at|date:"j F Y"|calendar_digits }}</td>
                                 <td>
                                     {% if app.status == 'accepted' %}
                                         <span class="badge badge-accepted">{% if LANGUAGE_CODE == 'tr' %}Kabul Edildi{% elif LANGUAGE_CODE == 'en' %}Accepted{% else %}مقبول{% endif %}</span>
@@ -613,7 +613,7 @@
                                 {{ entry.content_type.name|default:"" }} — {{ entry.user.username }}
                             </div>
                         </div>
-                        <div class="activity-meta">{{ entry.action_time|date:"Y-m-d H:i" }}</div>
+                        <div class="activity-meta">{{ entry.action_time|date:"j F Y H:i"|calendar_digits }}</div>
                     </li>
                     {% empty %}
                     <li class="activity-item">

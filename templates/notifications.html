@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% load i18n %}
+{% load calendar_display i18n %}
 {% block content %}
 {% get_current_language as lang %}
 <div class="container my-5">
@@ -22,7 +22,7 @@
                                         <span class="badge bg-danger">{% if lang == 'ar' %}جديد{% elif lang == 'en' %}New{% else %}Yeni{% endif %}</span>
                                     {% endif %}
                                 </h2>
-                                <small class="text-muted">{{ notif.created_at|date:"d M Y, H:i" }}</small>
+                                <small class="text-muted">{{ notif.created_at|date:"j F Y, H:i"|calendar_digits }}</small>
                             </div>
                             <p class="mb-0 text-break"><bdi>{{ notif.display_message }}</bdi></p>
                         </article>

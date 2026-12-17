@@ -49,7 +49,7 @@ class ScheduleTests(TestCase):
                              ("2028-01-31", True), ("2028-02-01", False)]:
             with patch("staj_app.models.timezone.localdate", return_value=date.fromisoformat(day)):
                 home = self.client.get(reverse("home"))
-                self.assertContains(home, "29.02.2028")
+                self.assertContains(home, "29 Şubat 2028")
                 self.assertEqual(url in home.content.decode(), allowed)
                 self.client.post(url)
                 self.assertEqual(Application.objects.exists(), allowed)
@@ -78,6 +78,7 @@ class ScheduleTests(TestCase):
             self.client.cookies["django_language"] = lang
             page = self.client.get(reverse("home"), {"job_type": "internship"})
             self.assertContains(page, heading)
+            self.assertContains(page, {"ar": "٢٩ فبراير ٢٠٢٨", "tr": "29 Şubat 2028", "en": "29 February 2028"}[lang])
             self.assertContains(page, 'value="internship" selected')
             self.assertContains(self.client.get(reverse("profile")), heading)
 
