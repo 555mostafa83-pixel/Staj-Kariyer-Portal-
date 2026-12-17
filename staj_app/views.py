@@ -28,7 +28,7 @@ from django.forms import ModelMultipleChoiceField
 from django.utils.translation import get_language
 from .models import JobPosting, StudentProfile, Application, Company, Skill
 from .forms import StudentRegisterForm
-from .notices import job_snapshot, notify_job_change, label_for
+from .notices import job_snapshot, notify_job_change, display_parts
 
 
 def is_admin_user(user):
@@ -591,7 +591,7 @@ def unread_count(request):
 def notifications_list(request):
     notifications = list(request.user.notifications.order_by('-created_at', '-pk'))
     for notice in notifications:
-        notice.label = label_for(notice.event)
+        notice.label, notice.display_message = display_parts(notice.event, notice.message)
     # Never mark a concurrent arrival that is not in this page.
     unread = [notice.pk for notice in notifications if not notice.is_read]
     if unread and request.method == 'GET':

@@ -18,6 +18,42 @@ class NotificationTests(TestCase):
         self.inbox = reverse("notifications_list")
         self.client.force_login(self.manager)
 
+    def test_inbox_language_changes_for_existing_and_new_messages(self):
+        self.client.force_login(self.a)
+        title = "Yazılım Geliştirme Stajyeri"
+        original = "تم قبول طلبك على إعلان: " + title
+        old = Notification.objects.create(user=self.a, message=original)
+        Notification.objects.create(user=self.a, event="rejected", message="Python")
+        Notification.objects.create(user=self.a, message="Custom <note>")
+        for lang, accepted, rejected in (
+            ("tr", "Başvurunuz kabul edildi", "Başvurunuz reddedildi"),
+            ("en", "Application accepted", "Application rejected"),
+            ("ar", "تم قبول طلبك", "تم رفض طلبك"),
+        ):
+            page = self.client.post(reverse("set_language"), {"language": lang, "next": self.inbox}, follow=True)
+            self.assertContains(page, accepted)
+            self.assertContains(page, rejected)
+            self.assertContains(page, f"<bdi>{title}</bdi>")
+            self.assertContains(page, "Custom &lt;note&gt;")
+            self.assertNotContains(page, original)
+        old.refresh_from_db()
+        self.assertEqual(old.message, original)
+        self.assertTrue(old.is_read)
+
+    def test_legacy_decisions_preserve_titles(self):
+        from .notices import display_parts, label_for
+
+        title = "Ankara'da: Python"
+        for decision, template in (
+            ("accepted", "تم قبول طلبك على إعلان: {}"),
+            ("rejected", "تم رفض طلبك على إعلان: {}"),
+            ("accepted", "'{}' ilanına yaptığınız başvuru kabul edildi."),
+            ("rejected", "'{}' ilanına yaptığınız başvuru reddedildi."),
+            ("accepted", "Your application for posting '{}' has been accepted."),
+            ("rejected", "Your application for posting '{}' has been rejected."),
+        ):
+            self.assertEqual(display_parts("", template.format(title)), (label_for(decision), title))
+
     def decide(self, action):
         self.client.post(reverse("update_application_status", args=[self.app.pk, action]))
 

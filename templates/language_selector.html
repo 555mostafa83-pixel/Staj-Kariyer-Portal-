@@ -1,0 +1,11 @@
+{% load i18n %}
+{% get_current_language as lang %}
+<form action="{% url 'set_language' %}" method="post" class="d-inline m-0">
+    {% csrf_token %}
+    <input name="next" type="hidden" value="{{ request.get_full_path }}">
+    <select name="language" aria-label="{% if lang == 'ar' %}اللغة{% elif lang == 'en' %}Language{% else %}Dil{% endif %}" onChange="this.form.submit()" class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3">
+        <option value="tr" {% if lang == 'tr' %}selected{% endif %}>Türkçe</option>
+        <option value="en" {% if lang == 'en' %}selected{% endif %}>English</option>
+        <option value="ar" {% if lang == 'ar' %}selected{% endif %}>العربية</option>
+    </select>
+</form>

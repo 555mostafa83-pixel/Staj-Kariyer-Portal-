@@ -98,15 +98,7 @@
             
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <!-- زر تغيير اللغة -->
-                <form action="{% url 'set_language' %}" method="post" class="d-inline m-0">
-                    {% csrf_token %}
-                    <input name="next" type="hidden" value="{{ request.get_full_path }}">
-                    <select name="language" onChange="this.form.submit()" class="form-select form-select-sm bg-dark text-white border-secondary rounded-pill px-3">
-                        <option value="tr" {% if LANGUAGE_CODE == 'tr' %}selected{% endif %}>Türkçe</option>
-                        <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
-                        <option value="ar" {% if LANGUAGE_CODE == 'ar' %}selected{% endif %}>العربية</option>
-                    </select>
-                </form>
+                {% include 'language_selector.html' %}
 
                 {% if user.is_authenticated %}
                     <!-- أيقونة الإشعارات -->

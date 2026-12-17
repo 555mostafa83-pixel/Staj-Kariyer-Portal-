@@ -20,6 +20,27 @@ LABELS = {
 }
 
 
+# Before event codes, the administrator's language was saved with the title.
+LEGACY_DECISIONS = (
+    ("accepted", "تم قبول طلبك على إعلان:", ""),
+    ("rejected", "تم رفض طلبك على إعلان:", ""),
+    ("accepted", "'", "' ilanına yaptığınız başvuru kabul edildi."),
+    ("rejected", "'", "' ilanına yaptığınız başvuru reddedildi."),
+    ("accepted", "Your application for posting '", "' has been accepted."),
+    ("rejected", "Your application for posting '", "' has been rejected."),
+)
+
+
+def display_parts(event, message):
+    if not event:
+        for decision, prefix, suffix in LEGACY_DECISIONS:
+            if message.startswith(prefix) and message.endswith(suffix):
+                title = message.removeprefix(prefix).removesuffix(suffix).strip()
+                if title:
+                    return label_for(decision), title
+    return label_for(event), message
+
+
 def bell_context(request):
     def unread():
         if not request.user.is_authenticated:
